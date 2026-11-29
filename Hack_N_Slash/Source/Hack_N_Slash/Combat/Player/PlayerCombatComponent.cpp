@@ -138,13 +138,6 @@ void UPlayerCombatComponent::RegenChakraStop()
 	stateMachineComp->ClearActionState();
 }
 
-void UPlayerCombatComponent::NotifyHitResult(const FAtkHitData& HitData)
-{
-	if (!currentAtkData || currentAtkData->chakraCost > 0 || HitData.resolvedReaction == EHitReaction::None || HitData.resolvedReaction == EHitReaction::Nullify ||
-		HitData.resolvedReaction == EHitReaction::BlockHit || HitData.resolvedReaction == EHitReaction::BlockPerfect) return;
-	UpdateChakraMeterPercent(chakraRefundAtk);
-}
-
 float UPlayerCombatComponent::GetChakraPercentage() const
 {
 	if (chakraMeter <= 0 || chakraMax <= 0) return 0.0f;
@@ -510,6 +503,13 @@ void UPlayerCombatComponent::EndDodge(UAsyncRootMovement* RootMovement)
 }
 
 /* -------------------------- Event Handling ----------------------------------------*/
+void UPlayerCombatComponent::NotifyHitResult(const FAtkHitData& HitData)
+{
+	if (!currentAtkData || currentAtkData->chakraCost > 0 || HitData.resolvedReaction == EHitReaction::None || HitData.resolvedReaction == EHitReaction::Nullify ||
+		HitData.resolvedReaction == EHitReaction::BlockHit || HitData.resolvedReaction == EHitReaction::BlockPerfect) return;
+	UpdateChakraMeterPercent(chakraRefundAtk);
+}
+
 void UPlayerCombatComponent::ReceieveHit(FAtkHitData& HitData)
 {
 	if (!EnsureReferences() || !combatResComp) return;

@@ -223,8 +223,6 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Combat")
 	float GetChakraPercentage() const;
 
-	void NotifyHitResult(const FAtkHitData& HitData);
-
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	void SetMaxChakra(int32 Num);
 
@@ -259,6 +257,7 @@ public:
 	UAnimMontage* GetCurrentDodgeMontage() const { return currentDodgeMont; }
 
 	/* -------------------- Event Handling -----------------------*/
+	void NotifyHitResult(const FAtkHitData& HitData); // Lets the player know iformaiton about their hit
 	void ReceieveHit(FAtkHitData& HitData); // Handles addtional functionality the player wants when processing a hit
 
 	/* ----------------- Intents ---------------*/
