@@ -268,13 +268,3 @@ void UHitState::BounceGround()
     locoComp->ApplyRootMotionSourceConstant(duration, velocity, ERootMotionFinishVelocityMode::ClampVelocity, FVector::ZeroVector, groundBounceData.clampVelocityOnFinish, groundBounceData.strengthOverTime, groundBounceData.bAdditive);
     groundBounceData.Reset(); // Reset gorund bounce data so when landing again, the character doesn't bounce again
 }
-
-FGameplayTag UHitState::ResolvePlayerAction_Implementation(const FGameplayTag& PlayerAction)
-{
-    FGameplayTagContainer doNothingTags;
-    doNothingTags.AddTag(Tags::PlayerAction::BlockRelease);
-    doNothingTags.AddTag(Tags::PlayerAction::RegenChakraRelease);
-
-    if (PlayerAction.MatchesAnyExact(doNothingTags)) return Tags::PlayerAction::None;
-    else return PlayerAction;
-}

@@ -117,5 +117,5 @@ public:
     // EX: HitState | Jump Action Started = Play recover animation if in knockback animation and pressed just before hitting the ground
     UFUNCTION(BlueprintNativeEvent, Category = "State")
     FGameplayTag ResolvePlayerAction(const FGameplayTag& PlayerAction);
-    virtual FGameplayTag ResolvePlayerAction_Implementation(const FGameplayTag& PlayerAction) { return PlayerAction; }
+    virtual FGameplayTag ResolvePlayerAction_Implementation(const FGameplayTag& PlayerAction);
 };

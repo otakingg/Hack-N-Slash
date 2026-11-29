@@ -140,3 +140,13 @@ void UActionState::OnAnimNotify_Implementation(const FGameplayTag& NotifyTag)
 {
     if (NotifyTag.MatchesTagExact(Tags::NotifyEvent::StateMachine::ClearActionState)) ownerStateMachineComp->ClearActionState();
 }
+
+FGameplayTag UActionState::ResolvePlayerAction_Implementation(const FGameplayTag& PlayerAction)
+{
+    FGameplayTagContainer doNothingTags;
+    doNothingTags.AddTag(Tags::PlayerAction::BlockRelease); // Override in block state
+    doNothingTags.AddTag(Tags::PlayerAction::RegenChakraRelease); // Override in regen chakra state
+
+    if (PlayerAction.MatchesAnyExact(doNothingTags)) return Tags::PlayerAction::None;
+    else return PlayerAction;
+}

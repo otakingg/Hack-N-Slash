@@ -127,7 +127,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat|Block", meta = (ToolTip = "The montage to play when blocking. Include Start, Loop, End & Break sections in the montage"))
 	UAnimMontage* blockMontage = nullptr;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat|Block", meta = (ToolTip = "The montage to play when blocking a hit. Include Loop, End, & Break sections in the montage"))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat|Block", meta = (ToolTip = "The montage to play when blocking a hit. Include End & Break sections in the montage"))
 	UAnimMontage* blockHitMontage = nullptr;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Combat|Block", meta = (ClampMin = 0, ToolTip = "Max # of hits the player can block before their guard is borken"))

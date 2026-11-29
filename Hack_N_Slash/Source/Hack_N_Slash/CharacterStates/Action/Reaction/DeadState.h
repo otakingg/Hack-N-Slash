@@ -35,7 +35,4 @@ public:
 
     virtual void OnAnimNotify_Implementation(const FGameplayTag& NotifyTag) override; // Animation Feedback
     virtual void ReceiveHit_Implementation(const FAtkHitData& HitData) override; // Combat Feedback
-
-    // Player only: Action Management
-    virtual FGameplayTag ResolvePlayerAction_Implementation(const FGameplayTag& PlayerAction) override;
 };
