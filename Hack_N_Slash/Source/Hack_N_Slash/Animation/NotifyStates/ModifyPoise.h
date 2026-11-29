@@ -25,10 +25,10 @@ protected:
 	EPoiseModStyle modStyle = EPoiseModStyle::None;
 
 	UPROPERTY(EditAnywhere, Category = "Poise", meta = (EditCondition = "ModStyle == EPoiseModStyle::Add", EditConditionHides))
-	float additionalPoise = 0.0f;
+	int32 additionalPoise = 0;
 
 	UPROPERTY(EditAnywhere, Category = "Poise", meta = (EditCondition = "ModStyle == EPoiseModStyle::Set", EditConditionHides))
-	float newPoise = 0.0f;
+	int32 newPoise = 0;
 	
 public:
 	UModifyPoise();

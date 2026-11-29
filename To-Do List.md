@@ -13,6 +13,9 @@ Polish
 * Disable ticking for eveything that doesn't need it
 ------------------------------------------------------
 
+Camera
+* Player Lock-off camera
+* Player Lock-on camera
 
 Combat
 * Animation Dual: Player multiple animations at once
