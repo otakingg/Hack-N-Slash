@@ -78,14 +78,20 @@ struct FAtkHitData
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (Categories = "Attack.Type."))
 	FGameplayTag attackType;
     
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ToolTip = "Can this attack break through super armor"))
-    bool bArmorBreaker = false;
-
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ToolTip = "Special flag for an attack that can only follow a parry or perfect block"))
-    bool bIsCounterFollowUp = false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ToolTip = "Can this attack break blocks?"))
+    bool bBlockBreaker = false;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ToolTip = "Is this the final hit of the attack?"))
     bool bIsFinalHit = true;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ToolTip = "Is this the first hit of the attack?"))
+    bool bIsFirstHit = true;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ToolTip = "Should this attack reduce the victim's poise to the lowest level?"))
+    bool bLowerPoise = false;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ClampMin = "0", EditCondition = "bLowerPoise", EditConditionHides, ToolTip = "How long the victim's poise should be lowered for"))
+    float lowerPoiseDuration = 4.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (Categories = "Element."))
     TArray<FGameplayTag> elements;
@@ -94,9 +100,6 @@ struct FAtkHitData
     //--------------------------------
     // Numbers
     //--------------------------------
-
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Numbers", meta = (ClampMin = 0, ClampMax = 1, Tooltip = "How much this attack aggros the target"))
-    float aggroBuildup = 0.05f;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Numbers")
     float dmg = 0.0f;

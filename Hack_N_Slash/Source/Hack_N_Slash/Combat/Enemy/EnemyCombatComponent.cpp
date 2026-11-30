@@ -88,17 +88,13 @@ bool UEnemyCombatComponent::Block()
 	else return false;
 }
 
-void UEnemyCombatComponent::EnterVulnerable()
+void UEnemyCombatComponent::EnterVulnerable(float Duration)
 {
     UWorld* world = GetWorld();
-    if (!world || !combatResComp) return;
+    if (!world || !combatResComp || Duration <= 0) return;
 
-    FTimerManager& timerManager = world->GetTimerManager();
-    if (timerManager.IsTimerActive(TH_Vulnerable)) timerManager.ClearTimer(TH_Vulnerable);
-
-    combatResComp->SetPoiseCalc(-1); // Vulnerable means poise is -1
-
-    timerManager.SetTimer(TH_Vulnerable, this, &UEnemyCombatComponent::ExitVulnerable, vulnerableDuration, false);
+	combatResComp->SetPoiseCalc(-1); // Vulnerable means poise is -1
+    world->GetTimerManager().SetTimer(TH_Vulnerable, this, &UEnemyCombatComponent::ExitVulnerable, Duration, false);
 }
 
 void UEnemyCombatComponent::ExitVulnerable()
@@ -112,20 +108,6 @@ void UEnemyCombatComponent::ExitVulnerable()
     if (combatResComp) combatResComp->ResetPoiseCalc(); // Reset back to base poise
 }
 
-void UEnemyCombatComponent::ActivateSuperArmor()
-{
-    if (bHasSuperArmor) return;
-    bHasSuperArmor = true;
-    OnSuperArmorActivated.Broadcast();
-}
-
-void UEnemyCombatComponent::DeactivateSuperArmor()
-{
-    if (!bHasSuperArmor) return;
-    bHasSuperArmor = false;
-    OnSuperArmorDeactivated.Broadcast();
-}
-
 void UEnemyCombatComponent::ReceieveHit(FAtkHitData& HitData)
 {
 	if (!EnsureReferences() || !combatResComp) return;
@@ -134,30 +116,11 @@ void UEnemyCombatComponent::ReceieveHit(FAtkHitData& HitData)
 
 	if (bBlocking) // Blocking
 	{
-		if (HitData.bArmorBreaker) // Armor breakers always breaks blocks
-		{
-			HitData.resolvedReaction = EHitReaction::None; // Won't block. Also won't block break because I want normal reactions to play in this scenario
-			if (bHasSuperArmor) // Brake Super Armor
-			{
-				DeactivateSuperArmor();
-				OnSuperArmorBroken.Broadcast();
-			}
-			EnterVulnerable(); // Broken block makes the enemy become vulnerable
-		}
-		else HitData.resolvedReaction = EHitReaction::BlockHit;
+		if (HitData.bBlockBreaker) HitData.resolvedReaction = EHitReaction::None; // Normal hit reactions will play
+		else HitData.resolvedReaction = EHitReaction::BlockHit; // Succesfully blocked
 
 		if (HitData.resolvedReaction == EHitReaction::BlockBreak) HitData.dmg = 0.0f;
 		else if (HitData.resolvedReaction == EHitReaction::BlockHit) HitData.dmg = 0.0f;
 	}
-	else if (bHasSuperArmor) // Super Armor is active
-	{
-		if (HitData.bArmorBreaker)
-		{
-			DeactivateSuperArmor();
-			OnSuperArmorBroken.Broadcast();
-			EnterVulnerable(); // Broken super armor makes the enemy become vulnerable
-		}
-		else HitData.resolvedReaction = EHitReaction::NoReact; // Super armor not broken, so no hit reaction will be played
-	}
-	else if (HitData.bIsCounterFollowUp) EnterVulnerable(); // Counter follow-ups cause enemies to become vulnerable
+	else if (HitData.bLowerPoise) EnterVulnerable(HitData.lowerPoiseDuration); // Lower poise to lowest level for specified duration
 }

@@ -520,7 +520,7 @@ void UPlayerCombatComponent::ReceieveHit(FAtkHitData& HitData)
 	bool bBlocking = iCombatant->HasTag(Tags::StateMachine::Action::Combat::Block, true);
 	if (!bBlocking) return;
 	
-	if (HitData.bArmorBreaker && !bCanBlockArmorBreaker) HitData.resolvedReaction = EHitReaction::None; // Won't block. Also won't block break because I want normal reactions to play in this scenario
+	if (HitData.bBlockBreaker && !bCanBlockBlockBreaker) HitData.resolvedReaction = EHitReaction::None;
 	else if (bPerfectBlockWindow)                        HandlePerfectBlock(HitData);
 	else // Try Block
 	{

@@ -46,8 +46,11 @@ void AProjectileBase::HandleDamage(AActor* HitActor, const FHitResult& HitResult
     hitData.attackReaction = attackReaction;
 	hitData.attackType = attackType;
     hitData.elements = elements;
-    hitData.bArmorBreaker = bArmorBreaker;
-    hitData.bIsCounterFollowUp = bIsCounterFollowUp;
+    hitData.bBlockBreaker = bBlockBreaker;
+    hitData.bIsFinalHit = bIsFinalHit;
+    hitData.bIsFirstHit = bIsFirstHit;
+    hitData.bLowerPoise = bLowerPoise;
+    hitData.lowerPoiseDuration = lowerPoiseDuration;
 
     // Knockback
     hitData.knockBackType = knockBackType;

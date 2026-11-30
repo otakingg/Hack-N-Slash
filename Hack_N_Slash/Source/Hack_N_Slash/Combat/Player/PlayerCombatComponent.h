@@ -155,7 +155,7 @@ protected:
 	FName perfectBlockAtkDataID;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat|Block", meta = (ToolTip = "Can the player block attacks that normally break armor"))
-	bool bCanBlockArmorBreaker = false;
+	bool bCanBlockBlockBreaker = false;
 
 	/* -------------------- Dodge -----------------------*/
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat|Dodge")

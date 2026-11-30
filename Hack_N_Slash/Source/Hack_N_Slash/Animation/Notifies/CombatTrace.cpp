@@ -46,9 +46,11 @@ void UCombatTrace::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* A
     hitData.attackReaction = attackReaction;
 	hitData.attackType = attackType;
     hitData.elements = elements;
-    hitData.bArmorBreaker = bArmorBreaker;
-    hitData.bIsCounterFollowUp = bIsCounterFollowUp;
+    hitData.bBlockBreaker = bBlockBreaker;
     hitData.bIsFinalHit = bIsFinalHit;
+    hitData.bIsFirstHit = bIsFirstHit;
+    hitData.bLowerPoise = bLowerPoise;
+    hitData.lowerPoiseDuration = lowerPoiseDuration;
 
     // Knockback
     hitData.knockBackType = knockBackType;

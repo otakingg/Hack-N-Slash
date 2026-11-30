@@ -16,12 +16,6 @@ class UStateMachineComponent;
 struct FAtkHitData;
 struct FEnemyAtkData;
 
-
-// Event Dispatchers for Super Armor functionality
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnSuperArmorActivated);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnSuperArmorDeactivated);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnSuperArmorBroken);
-
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class HACK_N_SLASH_API UEnemyCombatComponent : public UActorComponent
 {
@@ -43,12 +37,6 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	bool bDebug = false;
 
-    UPROPERTY(VisibleAnywhere, Category = "Combat")
-    bool bHasSuperArmor = false;
-
-	UPROPERTY(EditAnywhere, Category = "Combat", meta = (ToolTip = "How long this enemy will stay vulnerable when becoming vulnerable"))
-	float vulnerableDuration = 5.0f;
-
 	virtual void BeginPlay() override;
 	//virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
@@ -56,19 +44,10 @@ protected:
     // Vulnerability
     //--------------------------------
 
-    void EnterVulnerable(); // Sets poise to -1
+    void EnterVulnerable(float Duration); // Sets poise to -1
     UFUNCTION() void ExitVulnerable(); // Returns poise back to what it was
 
 public:
-	UPROPERTY(BlueprintAssignable, Category = "Combat")
-	FOnSuperArmorActivated OnSuperArmorActivated;
-
-	UPROPERTY(BlueprintAssignable, Category = "Combat")
-	FOnSuperArmorDeactivated OnSuperArmorDeactivated;
-
-	UPROPERTY(BlueprintAssignable, Category = "Combat")
-	FOnSuperArmorBroken OnSuperArmorBroken;
-
 	UEnemyCombatComponent();
 
 	/* ----------------- Intents ---------------*/
@@ -81,15 +60,6 @@ public:
 	/* -------------------- Attack -----------------------*/
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	void ClearTargetingData(); // Call this in the enemy Attack State's "Exit" function
-
-	/* -------------------- Super Armor -----------------------*/
-    UFUNCTION(BlueprintCallable, Category = "Combat")
-    void ActivateSuperArmor();
-
-    UFUNCTION(BlueprintCallable, Category = "Combat")
-    void DeactivateSuperArmor();
-    
-    bool HasSuperArmor() const { return bHasSuperArmor; }
 
 	/* -------------------- Event Handling -----------------------*/
 	void ReceieveHit(FAtkHitData& HitData); // Handles addtional functionality the enemy wants when processing a hit

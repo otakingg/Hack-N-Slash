@@ -93,7 +93,4 @@ public:
 	virtual void Countered(AActor* Counteror, const FString& Reason) override;
 	virtual bool IsAlive() const override;
 	virtual void ReceiveHit(FAtkHitData& HitData) override;
-
-	/* Enemy Interface Functions*/
-	virtual bool HasSuperArmor() const override;
 };
