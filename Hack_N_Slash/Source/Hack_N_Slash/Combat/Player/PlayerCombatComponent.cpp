@@ -421,7 +421,7 @@ void UPlayerCombatComponent::StartRegenBlockCount()
 
 void UPlayerCombatComponent::RegenBlockCount()
 {
-	if (iCombatant && iCombatant->HasTag(Tags::StateMachine::Action::Combat::Block)) return;
+	if (iCombatant && iCombatant->HasTag(Tags::StateMachine::Action::Combat::Block)) return; // Don't regen block count while blocking as a design decision
 	
 	--blockCount;
 	blockCount = FMath::Clamp(blockCount, 0, maxBlockHits);
@@ -539,7 +539,6 @@ void UPlayerCombatComponent::ReceieveHit(FAtkHitData& HitData)
 
 	// Reset block timers
 	FTimerManager& timerManager = world->GetTimerManager();
-	timerManager.ClearTimer(TH_BlockRegenDelay);
 	timerManager.ClearTimer(TH_BlockRegen);
 	timerManager.SetTimer(TH_BlockRegenDelay, this, &UPlayerCombatComponent::StartRegenBlockCount, blockRegenDelay, false);
 }

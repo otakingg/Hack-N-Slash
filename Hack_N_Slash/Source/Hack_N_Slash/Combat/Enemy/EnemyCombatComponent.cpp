@@ -116,7 +116,11 @@ void UEnemyCombatComponent::ReceieveHit(FAtkHitData& HitData)
 
 	if (bBlocking) // Blocking
 	{
-		if (HitData.bBlockBreaker) HitData.resolvedReaction = EHitReaction::None; // Normal hit reactions will play
+		if (HitData.bBlockBreaker)
+		{
+			HitData.resolvedReaction = EHitReaction::None; // Normal hit reactions will play
+			if (HitData.bLowerPoise) EnterVulnerable(HitData.lowerPoiseDuration);
+		}
 		else HitData.resolvedReaction = EHitReaction::BlockHit; // Succesfully blocked
 
 		if (HitData.resolvedReaction == EHitReaction::BlockBreak) HitData.dmg = 0.0f;

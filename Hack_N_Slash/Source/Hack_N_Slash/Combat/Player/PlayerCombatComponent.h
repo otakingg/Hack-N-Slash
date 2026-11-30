@@ -111,11 +111,11 @@ protected:
 	float chakraRefundPerfectBlock = 0.1f;
 
 	/* -------------------- Attack -----------------------*/
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat|Attack")
-	TMap<EChakraNature, UDataTable*> atkDataTBs;
-
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat|Attack", meta = (ToolTip = "Actions that attacking will temporarily block. Still add them via 'AddTags' notify state. This is just a quick safeguard"))
 	TArray<FGameplayTag> actionBlockedTagsAtk;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat|Attack")
+	TMap<EChakraNature, UDataTable*> atkDataTBs;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat|Attack", meta = (ToolTip = "Has the player sucessfully waited before attacking again. Used for attacks that require a slight input delay. Will be opened by the anim notify system"))
 	bool bAtkDelayWindow = false;
@@ -145,7 +145,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat|Block", meta = (ClampMin = 0.01, Tooltip = "Your current block count will reduce by 1 every 'this' seconds"))
 	float blockRegenRate = 1.0f;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Combat|Block", meta = (ToolTip = "Is the perfect block window open?"))
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat|Block", meta = (ToolTip = "Is the perfect block window open?"))
 	bool bPerfectBlockWindow = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat|Block", meta = (ClampMin = 0.01, ToolTip = "Duration of the perfect block window"))
