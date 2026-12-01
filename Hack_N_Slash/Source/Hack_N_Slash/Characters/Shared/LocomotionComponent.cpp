@@ -181,7 +181,25 @@ void ULocomotionComponent::Move(const FVector2D& Move)
     ownerChar->AddMovementInput(forward, Move.Y); // Move in the direction that's currently to the character's forward, with strength "Move.Y"
 }
 
-void ULocomotionComponent::MoveTo(AActor* Target, const FVector Loc, const float AcceptanceRadius)
+void ULocomotionComponent::MoveToActorAI(AActor* Actor, const float AcceptanceRadius, const bool bStopOnOverlap, const bool bUsePathfinding, const bool bCanStrafe, const bool bAllowPartialPath)
+{   
+    if (!EnsureReferences() || !enemyController || !Actor) return;
+
+    TArray<FGameplayTag> invalidTags = {Tags::Status::ActionBlocked::Move, Tags::Status::MovementLocked};
+    if (iCombatant->HasAnyTags(invalidTags)) return;
+
+    if (iCombatant->HasTag(Tags::Status::ActionCancelableBy::Move))
+    {
+        if (!iCombatant->HasTag(Tags::StateMachine::Action::None) && stateMachineComp) stateMachineComp->ClearActionState();
+
+        if (animInst) animInst->Montage_Stop(0.25f);
+        else ownerChar->StopAnimMontage();
+    }
+
+	enemyController->MoveToActor(Actor, AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bCanStrafe, nullptr, bAllowPartialPath);
+}
+
+void ULocomotionComponent::MoveToLocationAI(const FVector Loc, const float AcceptanceRadius, const bool bStopOnOverlap, const bool bUsePathfinding, const bool bProjectDestinationToNavigation, const bool bCanStrafe, const bool bAllowPartialPath)
 {   
     if (!EnsureReferences() || !enemyController) return;
 
@@ -196,8 +214,7 @@ void ULocomotionComponent::MoveTo(AActor* Target, const FVector Loc, const float
         else ownerChar->StopAnimMontage();
     }
 
-	if (Target) enemyController->MoveToActorHNS(Target, AcceptanceRadius);
-	else enemyController->MoveToLocationHNS(Loc, AcceptanceRadius);
+	enemyController->MoveToLocation(Loc, AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bProjectDestinationToNavigation, bCanStrafe, nullptr, bAllowPartialPath);
 }
 
 void ULocomotionComponent::JumpStart(bool bBuffer)

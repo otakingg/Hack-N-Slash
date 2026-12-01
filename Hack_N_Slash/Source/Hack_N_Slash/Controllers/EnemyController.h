@@ -62,12 +62,6 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
     void RunEQSQueryHNS(UEnvQuery* QueryTemplate, TMap<FName, float> QueryParams, EEnvQueryRunMode::Type RunMode = EEnvQueryRunMode::SingleResult);
 
-	UFUNCTION(BlueprintCallable, Category = "Enemy")
-    FAIRequestID MoveToActorHNS(AActor* TargetActor, float AcceptanceRadius = 300.f);
-
-	UFUNCTION(BlueprintCallable, Category = "Enemy")
-    FAIRequestID MoveToLocationHNS(FVector Location, float AcceptanceRadius = 150.f);
-
 	// Override "On Move Completed"
 	virtual void OnMoveCompleted(FAIRequestID RequestID, const FPathFollowingResult& Result) override;
 

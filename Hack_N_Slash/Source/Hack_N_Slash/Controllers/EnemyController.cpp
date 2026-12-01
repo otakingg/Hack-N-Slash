@@ -127,18 +127,6 @@ void AEnemyController::OnEQSQueryFinished(TSharedPtr<FEnvQueryResult> Result)
     OnEQSQueryFinishedDel.Broadcast(*Result);
 }
 
-FAIRequestID AEnemyController::MoveToActorHNS(AActor* TargetActor, float AcceptanceRadius)
-{
-    if (!GetPawn() || !TargetActor) return FAIRequestID::InvalidRequest;
-    return MoveToActor(TargetActor, AcceptanceRadius, false);
-}
-
-FAIRequestID AEnemyController::MoveToLocationHNS(FVector Location, float AcceptanceRadius)
-{
-    if (!GetPawn()) return FAIRequestID::InvalidRequest;
-    return MoveToLocation(Location, AcceptanceRadius, false);
-}
-
 void AEnemyController::OnMoveCompleted(FAIRequestID RequestID, const FPathFollowingResult& Result)
 {
     Super::OnMoveCompleted(RequestID, Result);

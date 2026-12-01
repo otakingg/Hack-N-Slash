@@ -133,8 +133,11 @@ public:
     /* ---------------- Movement Actions ------------------------------*/
     void Move(const FVector2D& Move); // Uses the "AddMovementInput" function
 
-    UFUNCTION(BlueprintCallable, Category = "Locomotion")
-    void MoveTo(AActor* Target, const FVector Loc = FVector::ZeroVector, const float AcceptanceRadius = 50.0f); // Uses the "AIController::MoveTo" function
+    UFUNCTION(BlueprintCallable, Category = "Locomotion", meta = (ToolTip = "Uses the 'MoveToActor' function from the AIController class"))
+    void MoveToActorAI(AActor* Actor, const float AcceptanceRadius = 50.0f, const bool bStopOnOverlap = true, const bool bUsePathfinding = true, const bool bCanStrafe = false, const bool bAllowPartialPath = true);
+
+    UFUNCTION(BlueprintCallable, Category = "Locomotion", meta = (ToolTip = "Uses the 'MoveToLocation' function from the AIController class"))
+    void MoveToLocationAI(const FVector Loc, const float AcceptanceRadius = 50.0f, const bool bStopOnOverlap = false, const bool bUsePathfinding = true, const bool bProjectDestinationToNavigation = true, const bool bCanStrafe = true, const bool bAllowPartialPath = true);
 
     void JumpStart(bool bBuffer = false); // Uses Unreal's "Jump" funciton
     void JumpStop(); // Uses Unreal's "StopJumping" funciton
