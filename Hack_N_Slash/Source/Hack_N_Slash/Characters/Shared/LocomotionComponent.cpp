@@ -65,7 +65,7 @@ bool ULocomotionComponent::EnsureReferences()
 /* ---------------- Movement Tuning ---------------- */
 void ULocomotionComponent::RefreshMovementStats()
 {
-    if (!EnsureReferences() || !iCombatant || iCombatant->HasTag(Tags::Status::MoveStatsOverride, true)) return;
+    if (!EnsureReferences() || iCombatant->HasTag(Tags::Status::MoveStatsOverride, true)) return;
 
     moveComp->GravityScale = gravity;
     moveComp->MaxAcceleration = maxAcceleration;
@@ -227,11 +227,7 @@ void ULocomotionComponent::JumpStart(bool bBuffer)
     }
 }
 
-void ULocomotionComponent::JumpStop()
-{
-    if (!EnsureReferences()) return;
-    ownerChar->StopJumping();
-}
+void ULocomotionComponent::JumpStop() { if (EnsureReferences()) ownerChar->StopJumping(); }
 
 void ULocomotionComponent::LaunchCharacterHNS(FVector Velocity, bool OverrideXY, bool OverrideZ, AActor* Actor)
 {

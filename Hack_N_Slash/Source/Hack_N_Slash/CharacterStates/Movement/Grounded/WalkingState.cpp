@@ -35,7 +35,7 @@ FGameplayTag UWalkingState::ResolvePlayerInput_Implementation(EPlayerInput Playe
     switch(PlayerInput)
     {
         case EPlayerInput::BlockDodgeTrigger:
-            if (MoveVector.IsNearlyZero()) return Tags::PlayerAction::BlockTrigger;
+            if (MoveVector.IsNearlyZero()) return Tags::PlayerAction::BlockHold;
             else return Tags::PlayerAction::None;
 
         case EPlayerInput::BlockDodgeStart:

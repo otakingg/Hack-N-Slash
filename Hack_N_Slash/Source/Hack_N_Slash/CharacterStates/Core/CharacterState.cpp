@@ -67,35 +67,35 @@ FGameplayTag UMovementState::ResolvePlayerInput_Implementation(EPlayerInput Play
 {
     switch (PlayerInput)
     {
+    case EPlayerInput::AttackHeavyTrigger:
+        return Tags::PlayerAction::AttackHeavyHold;
+
     case EPlayerInput::AttackHeavyStart:
         return Tags::PlayerAction::AttackHeavyStart;
-
-    case EPlayerInput::AttackHeavyOngoing:
-        return Tags::PlayerAction::AttackHeavyHold;
 
     case EPlayerInput::AttackHeavyComplete:
         return Tags::PlayerAction::AttackHeavyRelease;
 
+    case EPlayerInput::AttackLightTrigger:
+        return Tags::PlayerAction::AttackLightHold;
+
     case EPlayerInput::AttackLightStart:
         return Tags::PlayerAction::AttackLightStart;
-
-    case EPlayerInput::AttackLightOngoing:
-        return Tags::PlayerAction::AttackLightHold;
 
     case EPlayerInput::AttackLightComplete:
         return Tags::PlayerAction::AttackLightRelease;
 
+    case EPlayerInput::AttackNinjutsuTrigger:
+        return Tags::PlayerAction::AttackNinjutsuHold;
+
     case EPlayerInput::AttackNinjutsuStart:
         return Tags::PlayerAction::AttackNinjutsuStart;
-
-    case EPlayerInput::AttackNinjutsuOngoing:
-        return Tags::PlayerAction::AttackNinjutsuHold;
 
     case EPlayerInput::AttackNinjutsuComplete:
         return Tags::PlayerAction::AttackNinjutsuRelease;
 
     case EPlayerInput::BlockTrigger:
-        return Tags::PlayerAction::BlockTrigger;
+        return Tags::PlayerAction::BlockHold;
 
     case EPlayerInput::BlockStart:
         return Tags::PlayerAction::BlockStart;
@@ -125,7 +125,7 @@ FGameplayTag UMovementState::ResolvePlayerInput_Implementation(EPlayerInput Play
         return Tags::PlayerAction::Move;
 
     case EPlayerInput::RegenChakraTrigger:
-        return Tags::PlayerAction::RegenChakraTrigger;
+        return Tags::PlayerAction::RegenChakraHold;
     
     case EPlayerInput::RegenChakraComplete:
         return Tags::PlayerAction::RegenChakraRelease;

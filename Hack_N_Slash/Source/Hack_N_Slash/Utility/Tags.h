@@ -82,8 +82,8 @@ namespace Tags
 		//extern FGameplayTag AttackNinjutsuKBCircleStart;   // Keyboard can't do circle motion, so this is the alternative
 		//extern FGameplayTag AttackNinjutsuKBCircleRelease; // Keyboard can't do circle motion, so this is the alternative
 		extern FGameplayTag AttackTether;
-		extern FGameplayTag BlockTrigger;
 		extern FGameplayTag BlockStart;
+		extern FGameplayTag BlockHold;
 		extern FGameplayTag BlockRelease;
 		extern FGameplayTag Dodge;
 		//extern FGameplayTag Grind;
@@ -94,7 +94,7 @@ namespace Tags
 		extern FGameplayTag LookMouse;
 		extern FGameplayTag LookStick;
 		extern FGameplayTag Move;
-		extern FGameplayTag RegenChakraTrigger;
+		extern FGameplayTag RegenChakraHold;
 		extern FGameplayTag RegenChakraRelease;
 		//extern FGameplayTag WallJump;
 		//extern FGameplayTag WallRun;

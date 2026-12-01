@@ -35,8 +35,6 @@ void UPlayerInputComponent::HandlePlayerInput(EPlayerInput PlayerInput, const FV
 			if (!world || startTimeAtkHeavy == -1.0f) return;
 
 			heldTimeAtkHeavy = world->GetTimeSeconds() - startTimeAtkHeavy; // Tally held time
-
-			PlayerInput = EPlayerInput::AttackHeavyOngoing;
 			break;
 		}
 
@@ -55,8 +53,6 @@ void UPlayerInputComponent::HandlePlayerInput(EPlayerInput PlayerInput, const FV
 			if (!world || startTimeAtkLight == -1.0f) return;
 
 			heldTimeAtkLight = world->GetTimeSeconds() - startTimeAtkLight;
-
-			PlayerInput = EPlayerInput::AttackLightOngoing;
 			break;
 		}
 
@@ -75,8 +71,6 @@ void UPlayerInputComponent::HandlePlayerInput(EPlayerInput PlayerInput, const FV
 			if (!world || startTimeAtkNinjutsu == -1.0f) return;
 
 			heldTimeAtkNinjutsu = world->GetTimeSeconds() - startTimeAtkNinjutsu;
-
-			PlayerInput = EPlayerInput::AttackNinjutsuOngoing;
 			break;
 		}
 

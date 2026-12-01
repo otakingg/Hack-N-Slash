@@ -473,13 +473,13 @@ void UEnemyBrainComponent::HandleReceiveHitPre(FAtkHitData& HitData)
 
     bEvaluatingReactive = true;
 
-    if (UEnemSeqReactive* potentialSequence = GetBestSequenceReactive(HitData))
+    if (UEnemSeqReactive* potentialSequence = GetBestSequenceReactive(HitData)) // Get the best reactive sequence for this hit if any
     {
-        DeactivateSequence();
-        bEvaluatingReactive = false;
-        ActivateSequenceReactive(potentialSequence, HitData);
+        DeactivateSequence(); // Deactivate the current active sequence if there is one
+        bEvaluatingReactive = false; // No longer evaluating at this point
+        ActivateSequenceReactive(potentialSequence, HitData); // Activate the reactive sequence
     }
-    else bEvaluatingReactive = false;
+    else bEvaluatingReactive = false; // No longer evaluating at this point
 }
 
 void UEnemyBrainComponent::HandleReceiveHitPost(const FAtkHitData& HitData)
@@ -487,10 +487,10 @@ void UEnemyBrainComponent::HandleReceiveHitPost(const FAtkHitData& HitData)
     if (!bActive || blackboard.bForgotTarget || !EnsureReferences()) return;
 
     blackboard.LastDamageSource = HitData.attacker;
-    if (CountsAsHit(HitData)) ++blackboard.RecentHits;
+    if (CountsAsHit(HitData)) ++blackboard.RecentHits; // Update recent hits count
     if (UWorld* world = GetWorld())
     {
-        lastHitTime = world->GetTimeSeconds();
+        lastHitTime = world->GetTimeSeconds(); // Mark last hit time to now
         SetComponentTickEnabled(true); // Enable ticking so that the recent hits can be reset after a delay
     }
 
@@ -515,12 +515,13 @@ void UEnemyBrainComponent::RegisterAtk()
 {
     if (UWorld* world = GetWorld())
     {
-        blackboard.LastAttackTime = world->GetTimeSeconds();
+        blackboard.LastAttackTime = world->GetTimeSeconds(); // Mark last attack time to now
 
+        // Set attack cooldown
         if (atkCooldownMin < 0 || atkCooldownMax < 0 || atkCooldownMin > atkCooldownMax) atkCooldown = 0;
         else atkCooldown = FMath::RandRange(atkCooldownMin, atkCooldownMax);
     }
-    else
+    else // Set to default if world is null
     {
         blackboard.LastAttackTime = -1.0f;
         atkCooldown = 0;

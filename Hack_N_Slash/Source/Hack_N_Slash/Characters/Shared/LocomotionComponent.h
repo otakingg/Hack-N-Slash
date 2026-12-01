@@ -143,8 +143,11 @@ public:
 	/* ---------------- Warping ------------------------------*/
     UFUNCTION(BlueprintPure, Category = "Locomotion")
     void CalcWarpLocRot(FVector TargetLoc, FVector& WarpLoc, FRotator& WarpRot, float DistanceOffset, float VerticalOffset = 0.0f, bool bIgnorePitch = true, bool bIgnoreRoll = true, bool bIgnoreYaw = false, bool bIgnoreTranslation = false) const;
+    
+    UFUNCTION(BlueprintCallable, Category = "Locomotion")
     void UpdateWarpData(const FVector& DesiredLoc, const FRotator& DesiredRot);
-	void ClearWarpData();
+	
+    void ClearWarpData();
 
 
     UFUNCTION(BlueprintPure, Category = "Locomotion")

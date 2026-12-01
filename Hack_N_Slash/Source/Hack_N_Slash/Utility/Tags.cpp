@@ -75,8 +75,8 @@ namespace Tags
 		FGameplayTag AttackNinjutsuRelease         = FGameplayTag::RequestGameplayTag("PlayerAction.Attack.Ninjutsu.Release");
 		//FGameplayTag AttackNinjutsuKBCircleStart   = FGameplayTag::RequestGameplayTag("PlayerAction.Attack.Ninjutsu.KBCircle.Start");
 		//FGameplayTag AttackNinjutsuKBCircleRelease = FGameplayTag::RequestGameplayTag("PlayerAction.Attack.Ninjutsu.KBCircle.Release");
-		FGameplayTag BlockTrigger                  = FGameplayTag::RequestGameplayTag("PlayerAction.Block.Trigger");
 		FGameplayTag BlockStart                    = FGameplayTag::RequestGameplayTag("PlayerAction.Block.Start");
+		FGameplayTag BlockHold                     = FGameplayTag::RequestGameplayTag("PlayerAction.Block.Hold");
 		FGameplayTag BlockRelease                  = FGameplayTag::RequestGameplayTag("PlayerAction.Block.Release");
 		FGameplayTag Dodge                         = FGameplayTag::RequestGameplayTag("PlayerAction.Dodge");
 		//FGameplayTag Grind                       = FGameplayTag::RequestGameplayTag("PlayerAction.Grind");
@@ -87,7 +87,7 @@ namespace Tags
 		FGameplayTag LookMouse                     = FGameplayTag::RequestGameplayTag("PlayerAction.Look.Mouse");
 		FGameplayTag LookStick                     = FGameplayTag::RequestGameplayTag("PlayerAction.Look.Stick");
 		FGameplayTag Move                          = FGameplayTag::RequestGameplayTag("PlayerAction.Move");
-		FGameplayTag RegenChakraTrigger            = FGameplayTag::RequestGameplayTag("PlayerAction.RegenChakra.Trigger");
+		FGameplayTag RegenChakraHold               = FGameplayTag::RequestGameplayTag("PlayerAction.RegenChakra.Hold");
 		FGameplayTag RegenChakraRelease            = FGameplayTag::RequestGameplayTag("PlayerAction.RegenChakra.Release");
 		//FGameplayTag WallJump                    = FGameplayTag::RequestGameplayTag("PlayerAction.Wall.Jump");  
 		//FGameplayTag WallRun                     = FGameplayTag::RequestGameplayTag("PlayerAction.Wall.Run");
