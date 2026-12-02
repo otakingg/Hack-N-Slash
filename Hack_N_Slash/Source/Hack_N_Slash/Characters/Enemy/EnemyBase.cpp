@@ -123,20 +123,6 @@ AActor* AEnemyBase::GetCurrentTarget() const { return brainComp ? brainComp->bla
 bool AEnemyBase::GetLockedOn() const { return brainComp ? brainComp->blackboard.bLockedOn : false; }
 
 /************************************ Damageable Interface Functions ********************************/
-void AEnemyBase::Countered(AActor* Counteror, const FString& Reason)
-{
-	if (!stateMachineComp || !brainComp) return;
-
-	if (bDebug)
-	{
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Blue, FString::Printf(TEXT("[%s] Countered! Reason: %s"), *GetName(), *Reason));
-		UE_LOG(LogTemp, Display, TEXT("[%s] Countered! Reason: %s"), *GetName(), *Reason);
-	}
-
-	stateMachineComp->HandleCountered(Counteror, Reason);
-	brainComp->HandleCountered(Counteror, Reason);
-}
-
 bool AEnemyBase::IsAlive() const { return statsComp ? statsComp->IsAlive() : false; }
 
 void AEnemyBase::ReceiveHit(FAtkHitData& HitData)

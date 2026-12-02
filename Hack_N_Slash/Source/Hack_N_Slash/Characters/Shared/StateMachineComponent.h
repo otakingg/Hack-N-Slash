@@ -94,7 +94,6 @@ public:
     
     /* -------------------- Combat Forwarding -----------------------*/
     void HandleReceiveHit(const FAtkHitData& HitData);
-    void HandleCountered(AActor* Counteror, const FString& Reason);
 
     /* --------------------- PLayer Input Handling ----------------- */
     // Choose an action to do based on the button input and player movement state

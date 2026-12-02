@@ -177,32 +177,14 @@ void UStateMachineComponent::HandleReceiveHit(const FAtkHitData& HitData)
 
     // Get the reaction state by tag
     UActionState* reactionState = nullptr;
-    if (HitData.bKilled) reactionState = GetActionStateByTag(Tags::StateMachine::Action::Reaction::Dead);
+    if (HitData.bKilled)                                         reactionState = GetActionStateByTag(Tags::StateMachine::Action::Reaction::Dead);
     else if (HitData.resolvedReaction == EHitReaction::BlockHit) reactionState = GetActionStateByTag(Tags::StateMachine::Action::Combat::Block);
-    else if (HitData.resolvedReaction == EHitReaction::BlockPerfect) ClearActionState();
-    else reactionState = GetActionStateByTag(Tags::StateMachine::Action::Reaction::Hit);
+    else                                                         reactionState = GetActionStateByTag(Tags::StateMachine::Action::Reaction::Hit);
 
-    if (!reactionState) return;
-
-    ChangeActionState(reactionState, false);
-    if (currentActionState) currentActionState->ReceiveHit(HitData); // Let the chosen reaction state handle hit received
-}
-
-void UStateMachineComponent::HandleCountered(AActor* Counteror, const FString& Reason)
-{
-    UActionState* hitState = GetActionStateByTag(Tags::StateMachine::Action::Reaction::Hit);
-    if (!hitState) return;
-
-    ChangeActionState(hitState, false);
-
-    if (currentActionState)
+    if (reactionState)
     {
-        FAtkHitData hitData = FAtkHitData();
-        hitData.attacker = Counteror;
-        hitData.damager = Counteror;
-        hitData.resolvedReaction = EHitReaction::Countered;
-
-        currentActionState->ReceiveHit(hitData);
+        ChangeActionState(reactionState, false); // Enter the chosen action state
+        if (currentActionState) currentActionState->ReceiveHit(HitData); // Let the chosen action state handle hit received
     }
 }
 

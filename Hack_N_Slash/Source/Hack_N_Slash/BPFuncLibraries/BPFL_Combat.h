@@ -5,6 +5,8 @@
 #include "GameplayTagContainer.h"
 #include "BPFL_Combat.generated.h"
 
+struct FAtkHitData;
+
 /**
  * 
  */
@@ -14,6 +16,7 @@ class HACK_N_SLASH_API UBPFL_Combat : public UBlueprintFunctionLibrary
 	GENERATED_BODY()
 
 public:
+	/* Combatant Interface Helpers */
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	static void AddTagToActor(AActor* Actor, const FGameplayTag Tag);
 
@@ -35,12 +38,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Combat")
 	static bool ActorHasAllTags(const AActor* Actor, const TArray<FGameplayTag> Tags, bool bExact = false);
 
+	/* Damageable Interface Helpers */
 	UFUNCTION(BlueprintPure, Category = "Combat")
 	static int32 GetActorTeamID(const AActor* Actor);
 
-	UFUNCTION(BlueprintCallable, Category = "Combat")
-	static void Counter(AActor* CounteringActor, AActor* CounteredActor, const FString& Reason);
-
 	UFUNCTION(BlueprintPure, Category = "Combat")
 	static bool IsActorAlive(const AActor* Actor);
+
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	static void ReceiveHit(FAtkHitData HitData, AActor* HitActor);
 };

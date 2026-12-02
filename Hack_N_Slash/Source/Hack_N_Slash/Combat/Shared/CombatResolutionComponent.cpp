@@ -88,6 +88,12 @@ void UCombatResolutionComponent::ResolveReaction(FAtkHitData& Hit)
             else                                                                          Hit.resolvedReaction = EHitReaction::NoReact;
             break;
 
+        case EHitReaction::Counter:
+            if (IsAirborne() && hitReactions.air) Hit.resolvedReaction = EHitReaction::Air;
+            else if (hitReactions.counter)        Hit.resolvedReaction = EHitReaction::Counter;
+            else                                  Hit.resolvedReaction = EHitReaction::NoReact;
+            break;
+
         case EHitReaction::LaunchDown:
             if (reactionPermissions.bAllowLaunchDown && hitReactions.launchDown)          Hit.resolvedReaction = EHitReaction::LaunchDown;
             else if (IsAirborne() && hitReactions.air)                                    Hit.resolvedReaction = EHitReaction::Air;
@@ -142,12 +148,6 @@ void UCombatResolutionComponent::ResolveReaction(FAtkHitData& Hit)
             else                                                                          Hit.resolvedReaction = EHitReaction::NoReact;
             break;
 
-        case EHitReaction::StaggerDownFront3:
-            if (IsAirborne() && hitReactions.air)                                         Hit.resolvedReaction = EHitReaction::Air;
-            else if (reactionPermissions.bAllowStagger && hitReactions.staggerDownFront3) Hit.resolvedReaction = EHitReaction::StaggerDownFront3;
-            else                                                                          Hit.resolvedReaction = EHitReaction::NoReact;
-            break;
-
         case EHitReaction::StaggerUpFront1:
             if (IsAirborne() && hitReactions.air)                                       Hit.resolvedReaction = EHitReaction::Air;
             else if (reactionPermissions.bAllowStagger && hitReactions.staggerUpFront1) Hit.resolvedReaction = EHitReaction::StaggerUpFront1;
@@ -160,12 +160,6 @@ void UCombatResolutionComponent::ResolveReaction(FAtkHitData& Hit)
             else                                                                        Hit.resolvedReaction = EHitReaction::NoReact;
             break;
 
-        case EHitReaction::StaggerUpFront3:
-            if (IsAirborne() && hitReactions.air)                                       Hit.resolvedReaction = EHitReaction::Air;
-            else if (reactionPermissions.bAllowStagger && hitReactions.staggerUpFront3) Hit.resolvedReaction = EHitReaction::StaggerUpFront3;
-            else                                                                        Hit.resolvedReaction = EHitReaction::NoReact;
-            break;
-
         default:
             break;
     }
@@ -174,7 +168,7 @@ void UCombatResolutionComponent::ResolveReaction(FAtkHitData& Hit)
     // Air juggle limiter
     //--------------------------------
 
-    if (Hit.resolvedReaction == EHitReaction::Air)
+    if (Hit.resolvedReaction == EHitReaction::Air && Hit.attackReaction != EHitReaction::Counter) // An air hit from a counter intent bypasses the air juggle limiter
     {
         if (CanAirJuggle()) ++currentAirHits;
         else

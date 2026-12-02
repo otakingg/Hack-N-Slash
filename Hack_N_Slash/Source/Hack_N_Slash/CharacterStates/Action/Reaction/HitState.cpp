@@ -129,7 +129,7 @@ void UHitState::ReceiveHit_Implementation(const FAtkHitData& HitData)
         groundBounceData.strengthOverTime = HitData.gbSOT;
         groundBounceData.clampVelocityOnFinish = HitData.gbCVOF;
     }
-    else if (HitData.resolvedReaction == EHitReaction::Countered)          hitReaction = combatResComp->GetHitReactions().countered;
+    else if (HitData.resolvedReaction == EHitReaction::Counter)            hitReaction = combatResComp->GetHitReactions().counter;
     else if (HitData.resolvedReaction == EHitReaction::LaunchDown)         hitReaction = combatResComp->GetHitReactions().launchDown;
     else if (HitData.resolvedReaction == EHitReaction::LaunchFwdHard)      hitReaction = combatResComp->GetHitReactions().launchFwdHard;
     else if (HitData.resolvedReaction == EHitReaction::LaunchFwdSoftBack)  hitReaction = combatResComp->GetHitReactions().launchFwdSoftBack;
@@ -138,10 +138,8 @@ void UHitState::ReceiveHit_Implementation(const FAtkHitData& HitData)
     else if (HitData.resolvedReaction == EHitReaction::StaggerBack)        hitReaction = combatResComp->GetHitReactions().staggerBack;
     else if (HitData.resolvedReaction == EHitReaction::StaggerDownFront1)  hitReaction = combatResComp->GetHitReactions().staggerDownFront1;
     else if (HitData.resolvedReaction == EHitReaction::StaggerDownFront2)  hitReaction = combatResComp->GetHitReactions().staggerDownFront2;
-    else if (HitData.resolvedReaction == EHitReaction::StaggerDownFront3)  hitReaction = combatResComp->GetHitReactions().staggerDownFront3;
     else if (HitData.resolvedReaction == EHitReaction::StaggerUpFront1)    hitReaction = combatResComp->GetHitReactions().staggerUpFront1;
     else if (HitData.resolvedReaction == EHitReaction::StaggerUpFront2)    hitReaction = combatResComp->GetHitReactions().staggerUpFront2;
-    else if (HitData.resolvedReaction == EHitReaction::StaggerUpFront3)    hitReaction = combatResComp->GetHitReactions().staggerUpFront3;
     else
     {
         animInst->Montage_Stop(0.25f);

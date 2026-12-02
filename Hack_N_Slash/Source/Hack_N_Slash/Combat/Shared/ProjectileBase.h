@@ -148,6 +148,10 @@ protected:
 	UFUNCTION(BlueprintCallable, Category = "Projectile")
 	void HandleDamage(AActor* HitActor, const FHitResult& HitResult);
 
+	UFUNCTION(BlueprintNativeEvent, Category = "Projectile")
+	void ReceiveHitHelper(FAtkHitData& HitData);
+	virtual void ReceiveHitHelper_Implementation(FAtkHitData& HitData) {}
+
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	UProjectileMovementComponent* projectileMovComp;
@@ -165,10 +169,6 @@ public:
 	void SetTarget(AActor* InTarget) { target = InTarget; }
 	void SetRotationFollowsVelocity(bool bRotFollowsVelocity);
 
-	UFUNCTION(BlueprintNativeEvent, Category = "Projectile")
-	void CounteredHelper(AActor* Counteror, const FString& Reason);
-	virtual void CounteredHelper_Implementation(AActor* Counteror, const FString& Reason) {}
-
 	/* Damageable Interface Functions*/
-	virtual void Countered(AActor* Counteror, const FString& Reason) override { CounteredHelper(Counteror, Reason); } // Parry or Perfect Block has succeeded
+    virtual void ReceiveHit(FAtkHitData& HitData) { ReceiveHitHelper(HitData); } 
 };

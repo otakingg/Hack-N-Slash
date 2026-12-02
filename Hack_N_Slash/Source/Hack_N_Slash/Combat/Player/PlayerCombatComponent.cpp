@@ -6,7 +6,7 @@
 #include "../../Interfaces/Combatant.h"
 #include "../../Animation/AnimInstances/CombatantAnimInstance.h"
 #include "../Shared/CombatResolutionComponent.h"
-#include "../../Interfaces/Damageable.h"
+//#include "../../Interfaces/Damageable.h"
 #include "../../Structs/FAtkHitData.h"
 #include "../../Characters/Player/PlayerInputComponent.h"
 #include "../../Characters/Shared/LocomotionComponent.h"
@@ -505,8 +505,7 @@ void UPlayerCombatComponent::EndDodge(UAsyncRootMovement* RootMovement)
 /* -------------------------- Event Handling ----------------------------------------*/
 void UPlayerCombatComponent::NotifyHitResult(const FAtkHitData& HitData)
 {
-	if (!currentAtkData || currentAtkData->chakraCost > 0 || HitData.resolvedReaction == EHitReaction::None || HitData.resolvedReaction == EHitReaction::Nullify ||
-		HitData.resolvedReaction == EHitReaction::BlockHit || HitData.resolvedReaction == EHitReaction::BlockPerfect) return;
+	if (!currentAtkData || currentAtkData->chakraCost > 0 || HitData.resolvedReaction == EHitReaction::None || HitData.resolvedReaction == EHitReaction::Nullify || HitData.resolvedReaction == EHitReaction::BlockHit) return;
 	UpdateChakraMeterPercent(chakraRefundAtk);
 }
 
@@ -554,8 +553,9 @@ void UPlayerCombatComponent::HandlePerfectBlock(FAtkHitData& HitData)
 	}
 	else
 	{
-		HitData.resolvedReaction = EHitReaction::BlockPerfect; // Set the resolved reaction to perfect block
-		HitData.dmg = 0.0f;
+		HitData.resolvedReaction = EHitReaction::Nullify; // Perfect block nullifies the incoming hit
+		stateMachineComp->ClearActionState(); // Perfect block is a special case where the action state gets cleared
+		HitData.dmg = 0.0f; // Obviously take no damage
 		blockCount = 0; // Perfect blocks reset the block count
 		UpdateChakraMeterPercent(chakraRefundPerfectBlock); // Refund chakra to the player
 
@@ -575,8 +575,8 @@ void UPlayerCombatComponent::HandlePerfectBlock(FAtkHitData& HitData)
 			ownerChar->SetActorRotation(desiredRot);
 		}
 
-		PerformAttack(perfectBlockData, {0, 0}); // Perform the perfect block action
-		if (IDamageable* iDmgblAtkr = Cast<IDamageable>(HitData.damager)) iDmgblAtkr->Countered(ownerChar, "Perfect Block"); // Tell the damager they were perfect blocked
+		PerformAttack(perfectBlockData, {0, 0}); // Perform the perfect block montage. The move input is irrelevant
+		//if (IDamageable* iDmgblAtkr = Cast<IDamageable>(HitData.damager)) iDmgblAtkr->Countered(ownerChar, "Perfect Block"); // Tell the damager they were perfect blocked
 	}
 }
 

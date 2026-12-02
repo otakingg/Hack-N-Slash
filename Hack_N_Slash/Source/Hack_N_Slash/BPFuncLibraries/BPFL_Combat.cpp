@@ -1,6 +1,7 @@
 #include "BPFL_Combat.h"
 #include "../Interfaces/Combatant.h"
 #include "../Interfaces/Damageable.h"
+#include "../Structs/FAtkHitData.h"
 
 void UBPFL_Combat::AddTagToActor(AActor* Actor, const FGameplayTag Tag)
 {
@@ -50,14 +51,14 @@ int32 UBPFL_Combat::GetActorTeamID(const AActor* Actor)
 	return iCombatant ? iCombatant->GetTeamID() : -1;
 }
 
-void UBPFL_Combat::Counter(AActor* CounteringActor, AActor* CounteredActor, const FString& Reason)
-{
-	IDamageable* iDmg = Cast<IDamageable>(CounteredActor);
-	if (iDmg) iDmg->Countered(CounteringActor, Reason);
-}
-
 bool UBPFL_Combat::IsActorAlive(const AActor* Actor)
 {
     const IDamageable* iDmg = Cast<IDamageable>(Actor);
     return iDmg && iDmg->IsAlive();
+}
+
+void UBPFL_Combat::ReceiveHit(FAtkHitData HitData, AActor* HitActor)
+{
+	IDamageable* iDmg = Cast<IDamageable>(HitActor);
+	if (iDmg) iDmg->ReceiveHit(HitData);
 }

@@ -16,16 +16,15 @@ class UNiagaraSystem;
 UENUM(BlueprintType)
 enum class EHitReaction : uint8
 {
-    None,
-    NoReact,
-    Nullify,
+    None,    // Null
+    NoReact, // No hit reaction, but still counts as a hit in the system. EX: Hit VFX & SFX can still play
+    Nullify, // No hit reaction, and the system acts as if the hit never happened. EX: No hit VFX/SFX will play
     Air,
     BlockBreak,
     BlockHit,
-    BlockPerfect,
     BounceGround,
     BounceWall,
-    Countered,
+    Counter,
     LaunchDown,
     LaunchFwdHard,
     LaunchFwdSoftBack,
@@ -34,13 +33,10 @@ enum class EHitReaction : uint8
     StaggerBack,
     StaggerDownFront1,
     StaggerDownFront2,
-    StaggerDownFront3,
     StaggerUpFront1,
     StaggerUpFront2,
-    StaggerUpFront3,
     WallSplat
 };
-
 
 UENUM(BlueprintType)
 enum class EKnockbackType : uint8

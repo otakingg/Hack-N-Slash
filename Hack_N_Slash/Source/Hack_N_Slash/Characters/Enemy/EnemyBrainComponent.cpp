@@ -473,6 +473,8 @@ void UEnemyBrainComponent::HandleReceiveHitPre(FAtkHitData& HitData)
 
     bEvaluatingReactive = true;
 
+    if (HitData.resolvedReaction == EHitReaction::Counter) blackboard.RecentHits = 0; // Reset recent hits when countered
+
     if (UEnemSeqReactive* potentialSequence = GetBestSequenceReactive(HitData)) // Get the best reactive sequence for this hit if any
     {
         DeactivateSequence(); // Deactivate the current active sequence if there is one
@@ -497,18 +499,10 @@ void UEnemyBrainComponent::HandleReceiveHitPost(const FAtkHitData& HitData)
     if (activeSequence) activeSequence->HandleReceiveHitPost(HitData);
 }
 
-void UEnemyBrainComponent::HandleCountered(AActor* Counteror, const FString& Reason)
-{
-    if (!bActive || blackboard.bForgotTarget || !EnsureReferences()) return;
-
-    blackboard.LastDamageSource = Counteror;
-    blackboard.RecentHits = 0; // Reset recent hits on counter
-}
-
 bool UEnemyBrainComponent::CountsAsHit(const FAtkHitData& HitData) const
 {
     return HitData.resolvedReaction != EHitReaction::None && HitData.resolvedReaction != EHitReaction::Nullify &&
-    HitData.resolvedReaction != EHitReaction::BlockHit && HitData.resolvedReaction != EHitReaction::BlockPerfect && HitData.resolvedReaction != EHitReaction::BlockBreak;
+    HitData.resolvedReaction != EHitReaction::BlockHit && HitData.resolvedReaction != EHitReaction::BlockBreak && HitData.resolvedReaction != EHitReaction::Counter;
 }
 
 void UEnemyBrainComponent::RegisterAtk()

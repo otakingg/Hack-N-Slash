@@ -27,7 +27,7 @@ struct FHitMontages
     UAnimMontage* bounceWall;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-    UAnimMontage* countered;
+    UAnimMontage* counter;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
     UAnimMontage* death;
@@ -55,18 +55,12 @@ struct FHitMontages
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
     UAnimMontage* staggerDownFront2;
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-    UAnimMontage* staggerDownFront3;
     
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
     UAnimMontage* staggerUpFront1;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
     UAnimMontage* staggerUpFront2;
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-    UAnimMontage* staggerUpFront3;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
     UAnimMontage* wallSplat;
