@@ -77,6 +77,9 @@ struct FAtkHitData
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ToolTip = "Can this attack break blocks?"))
     bool bBlockBreaker = false;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ToolTip = "Should this attack bypass poise?"))
+    bool bBypassPoise = false;
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ToolTip = "Is this the final hit of the attack?"))
     bool bIsFinalHit = true;
 
@@ -86,8 +89,8 @@ struct FAtkHitData
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ToolTip = "Should this attack reduce the victim's poise to the lowest level?"))
     bool bLowerPoise = false;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ClampMin = "0", EditCondition = "bLowerPoise", EditConditionHides, ToolTip = "How long the victim's poise should be lowered for"))
-    float lowerPoiseDuration = 4.0f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (ClampMin = "0", ToolTip = "If > 0, the victim's poise will be set to 1 for this amount of time. 0 means don't lower"))
+    float lowerPoiseDuration = 0.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Special Properties", meta = (Categories = "Element."))
     TArray<FGameplayTag> elements;

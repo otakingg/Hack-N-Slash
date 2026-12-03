@@ -140,7 +140,7 @@ void AEnemyController::OnMoveCompleted(FAIRequestID RequestID, const FPathFollow
     OnMoveCompletedDel.Broadcast(RequestID, Result.Code);
 }
 
-void AEnemyController::SetFocusHNS(AActor *Target)
+void AEnemyController::SetFocusHNS(AActor* Target)
 {
     if (Target)
     {

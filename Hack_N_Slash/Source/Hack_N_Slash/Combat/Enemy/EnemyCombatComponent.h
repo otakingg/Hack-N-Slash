@@ -21,7 +21,7 @@ class HACK_N_SLASH_API UEnemyCombatComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
-private:
+protected:
 	ICombatant* iCombatant = nullptr;
 	UPROPERTY(Transient) UCombatantAnimInstance* animInst = nullptr;
 	UPROPERTY(Transient) ACharacter* ownerChar = nullptr;
@@ -29,23 +29,14 @@ private:
 	UPROPERTY(Transient) UCombatResolutionComponent* combatResComp = nullptr;
 	UPROPERTY(Transient) UCombatTraceComponent* traceComp = nullptr;
 	UPROPERTY(Transient) ULocomotionComponent* locoComp = nullptr;
-	FTimerHandle TH_Vulnerable; // Timer handle for ending the vulnerability window
-
-	bool EnsureReferences();
-
-protected:
+	
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	bool bDebug = false;
 
 	virtual void BeginPlay() override;
 	//virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-    //--------------------------------
-    // Vulnerability
-    //--------------------------------
-
-    void EnterVulnerable(float Duration); // Sets poise to -1
-    UFUNCTION() void ExitVulnerable(); // Returns poise back to what it was
+	bool EnsureReferences();
 
 public:
 	UEnemyCombatComponent();

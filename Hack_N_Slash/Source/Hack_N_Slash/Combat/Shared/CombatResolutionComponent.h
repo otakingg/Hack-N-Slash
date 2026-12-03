@@ -100,25 +100,9 @@ class HACK_N_SLASH_API UCombatResolutionComponent : public UActorComponent
 {
     GENERATED_BODY()
 
-private:
-    bool EnsureReferences();
-    bool IsAirborne() const;
-    bool IsGrounded() const;
-
-    //--------------------------------
-    // Poise
-    //--------------------------------
-
-    bool HasHigherPoise(const FAtkHitData& Hit) const;
-
-    //--------------------------------
-    // Air Juggle
-    //--------------------------------
-
-    bool CanAirJuggle() const { return bUnlimitedJuggle || (currentAirHits < maxAirHits); }
-    UFUNCTION() void HandleLanded(const FHitResult& Hit) { currentAirHits = 0; }
-
 protected:
+    FTimerHandle TH_LowerPoise;
+
     //--------------------------------
     // References
     //--------------------------------
@@ -177,11 +161,22 @@ protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
+    bool EnsureReferences();
+    bool IsAirborne() const;
+    bool IsGrounded() const;
+
+    //--------------------------------
+    // Air Juggle
+    //--------------------------------
+
+    bool CanAirJuggle(FAtkHitData& Hit) const;
+    UFUNCTION() void HandleLanded(const FHitResult& Hit) { currentAirHits = 0; }
+
     //--------------------------------
     // Reaction Resolution
     //--------------------------------
 
-    void ResolveReaction(FAtkHitData& Hit);
+    void ResolveReaction(FAtkHitData& Hit); // Choose the correct hit reaction to play if any
 
 public:
     UCombatResolutionComponent();

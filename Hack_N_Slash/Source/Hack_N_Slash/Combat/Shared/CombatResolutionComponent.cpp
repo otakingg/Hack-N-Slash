@@ -61,19 +61,19 @@ void UCombatResolutionComponent::RecieveHit(FAtkHitData& Hit)
     // Poise gate
     //--------------------------------
 
-    // This combatent has higher poise than the incoming attack, so don't react if not airborne
-    // Allowing reactions when airborne as a design decision
-    if (HasHigherPoise(Hit) && !IsAirborne())
+    if (Hit.lowerPoiseDuration > 0.0f) // Lower this combatant's poise for the specified duration
     {
-        Hit.resolvedReaction = EHitReaction::NoReact;
-        return;
+        if (UWorld* world = GetWorld())
+        {
+            SetPoiseCalc(-1);
+            world->GetTimerManager().SetTimer(TH_LowerPoise, this, &UCombatResolutionComponent::ResetPoiseCalc, Hit.lowerPoiseDuration, false);
+        }
     }
 
-    //--------------------------------
-    // Reaction
-    //--------------------------------
-
-    ResolveReaction(Hit); // Choose the correct reaction to play
+    // If the attack bypasses poise, or has >= poise than this combatant, or this combatant is airborne, resolve the reaction
+    // Else, don't react to the hit
+    if (Hit.bBypassPoise || Hit.poise >= poiseCalc || IsAirborne()) ResolveReaction(Hit);
+    else Hit.resolvedReaction = EHitReaction::NoReact;
 }
 
 void UCombatResolutionComponent::ResolveReaction(FAtkHitData& Hit)
@@ -89,9 +89,8 @@ void UCombatResolutionComponent::ResolveReaction(FAtkHitData& Hit)
             break;
 
         case EHitReaction::Counter:
-            if (IsAirborne() && hitReactions.air) Hit.resolvedReaction = EHitReaction::Air;
-            else if (hitReactions.counter)        Hit.resolvedReaction = EHitReaction::Counter;
-            else                                  Hit.resolvedReaction = EHitReaction::NoReact;
+            if (hitReactions.counter) Hit.resolvedReaction = EHitReaction::Counter;
+            else                      Hit.resolvedReaction = EHitReaction::NoReact;
             break;
 
         case EHitReaction::LaunchDown:
@@ -168,9 +167,13 @@ void UCombatResolutionComponent::ResolveReaction(FAtkHitData& Hit)
     // Air juggle limiter
     //--------------------------------
 
-    if (Hit.resolvedReaction == EHitReaction::Air && Hit.attackReaction != EHitReaction::Counter) // An air hit from a counter intent bypasses the air juggle limiter
+    if (IsAirborne() && Hit.resolvedReaction != EHitReaction::BounceGround && Hit.attackReaction != EHitReaction::Counter)
     {
-        if (CanAirJuggle()) ++currentAirHits;
+        if (CanAirJuggle(Hit))
+        {
+            ++currentAirHits;
+            currentAirHits = FMath::Clamp(currentAirHits, 0, maxAirHits);
+        }
         else
         {
             Hit.distance = 0.0f;
@@ -178,6 +181,8 @@ void UCombatResolutionComponent::ResolveReaction(FAtkHitData& Hit)
         }
     }
 }
+
+bool UCombatResolutionComponent::CanAirJuggle(FAtkHitData& Hit) const { return bUnlimitedJuggle || (currentAirHits < maxAirHits) || Hit.resolvedReaction == EHitReaction::BounceGround || Hit.attackReaction == EHitReaction::Counter; }
 
 bool UCombatResolutionComponent::IsAirborne() const
 {
@@ -190,8 +195,6 @@ bool UCombatResolutionComponent::IsGrounded() const
     if (stateMachineComp) return stateMachineComp->IsGrounded();
     else return moveComp && moveComp->IsMovingOnGround();
 }
-
-bool UCombatResolutionComponent::HasHigherPoise(const FAtkHitData& Hit) const { return poiseCalc > Hit.poise; }
 
 void UCombatResolutionComponent::SetPoiseCalc(int NewPoise)
 {

@@ -88,43 +88,17 @@ bool UEnemyCombatComponent::Block()
 	else return false;
 }
 
-void UEnemyCombatComponent::EnterVulnerable(float Duration)
-{
-    UWorld* world = GetWorld();
-    if (!world || !combatResComp || Duration <= 0) return;
-
-	combatResComp->SetPoiseCalc(-1); // Vulnerable means poise is -1
-    world->GetTimerManager().SetTimer(TH_Vulnerable, this, &UEnemyCombatComponent::ExitVulnerable, Duration, false);
-}
-
-void UEnemyCombatComponent::ExitVulnerable()
-{
-    if (UWorld* world = GetWorld())
-    {
-        FTimerManager& timerManager = world->GetTimerManager();
-        if (timerManager.IsTimerActive(TH_Vulnerable)) timerManager.ClearTimer(TH_Vulnerable);
-    }
-
-    if (combatResComp) combatResComp->ResetPoiseCalc(); // Reset back to base poise
-}
-
 void UEnemyCombatComponent::ReceieveHit(FAtkHitData& HitData)
 {
 	if (!EnsureReferences() || !combatResComp) return;
 
-	bool bBlocking = iCombatant->HasTag(Tags::StateMachine::Action::Combat::Block);
-
-	if (bBlocking) // Blocking
+	if (iCombatant->HasTag(Tags::StateMachine::Action::Combat::Block)) // Blocking
 	{
-		if (HitData.bBlockBreaker)
+		if (HitData.bBlockBreaker) HitData.resolvedReaction = EHitReaction::None; // Normal hit reactions will play when an enemy's block breaks
+		else
 		{
-			HitData.resolvedReaction = EHitReaction::None; // Normal hit reactions will play
-			if (HitData.bLowerPoise) EnterVulnerable(HitData.lowerPoiseDuration);
+			HitData.resolvedReaction = EHitReaction::BlockHit; // Succesfully blocked
+			HitData.dmg = 0.0f; // No damage on a successfull block
 		}
-		else HitData.resolvedReaction = EHitReaction::BlockHit; // Succesfully blocked
-
-		if (HitData.resolvedReaction == EHitReaction::BlockBreak) HitData.dmg = 0.0f;
-		else if (HitData.resolvedReaction == EHitReaction::BlockHit) HitData.dmg = 0.0f;
 	}
-	else if (HitData.bLowerPoise) EnterVulnerable(HitData.lowerPoiseDuration); // Lower poise to lowest level for specified duration
 }

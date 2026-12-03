@@ -62,7 +62,8 @@ private:
     void PerformAttack(FPlayerAtkData* AtkData, const FVector2D& Move); // Actually performs the attack (Plays the montage, sets the current attack data, etc.)
 
 	/* -------------------- Block -----------------------*/
-	void HandlePerfectBlock(FAtkHitData& HitData);
+	void TryBlock(FAtkHitData& HitData);
+	void TryPerfectBlock(FAtkHitData& HitData);
 	UFUNCTION() void StartRegenBlockCount();
 	UFUNCTION() void RegenBlockCount();
 

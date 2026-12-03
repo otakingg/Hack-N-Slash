@@ -47,9 +47,9 @@ void UCombatTraceNS::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequence
 	hitData.attackType = attackType;
     hitData.elements = elements;
     hitData.bBlockBreaker = bBlockBreaker;
+    hitData.bBypassPoise = bBypassPoise;
     hitData.bIsFinalHit = bIsFinalHit;
     hitData.bIsFirstHit = bIsFirstHit;
-    hitData.bLowerPoise = bLowerPoise;
     hitData.lowerPoiseDuration = lowerPoiseDuration;
 
     // Knockback

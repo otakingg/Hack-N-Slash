@@ -505,7 +505,7 @@ void UPlayerCombatComponent::EndDodge(UAsyncRootMovement* RootMovement)
 /* -------------------------- Event Handling ----------------------------------------*/
 void UPlayerCombatComponent::NotifyHitResult(const FAtkHitData& HitData)
 {
-	if (!currentAtkData || currentAtkData->chakraCost > 0 || HitData.resolvedReaction == EHitReaction::None || HitData.resolvedReaction == EHitReaction::Nullify || HitData.resolvedReaction == EHitReaction::BlockHit) return;
+	if (!currentAtkData || currentAtkData->chakraCost > 0 || HitData.resolvedReaction == EHitReaction::None || HitData.resolvedReaction == EHitReaction::Nullify || HitData.resolvedReaction == EHitReaction::BlockHit || HitData.resolvedReaction == EHitReaction::Counter) return;
 	UpdateChakraMeterPercent(chakraRefundAtk);
 }
 
@@ -518,15 +518,18 @@ void UPlayerCombatComponent::ReceieveHit(FAtkHitData& HitData)
 
 	bool bBlocking = iCombatant->HasTag(Tags::StateMachine::Action::Combat::Block, true);
 	if (!bBlocking) return;
-	
-	if (HitData.bBlockBreaker && !bCanBlockBlockBreaker) HitData.resolvedReaction = EHitReaction::None;
-	else if (bPerfectBlockWindow)                        HandlePerfectBlock(HitData);
-	else // Try Block
+
+	if (HitData.bBlockBreaker) // If the incoming hit can break blocks
 	{
-		++blockCount;
-		if (blockCount > maxBlockHits) HitData.resolvedReaction = EHitReaction::BlockBreak;
-		else                           HitData.resolvedReaction = EHitReaction::BlockHit;
+		if (bCanBlockBlockBreaker) // If the player can block "block breakers", try it
+		{
+			if (bPerfectBlockWindow) TryPerfectBlock(HitData); // If the perfect block window is open, try it
+			else TryBlock(HitData); // else try a regular block
+		}
+		else HitData.resolvedReaction = EHitReaction::BlockBreak; // Else the player's block will break
 	}
+	else if (bPerfectBlockWindow) TryPerfectBlock(HitData); // Else if the perfect block window is open try it
+	else TryBlock(HitData); // else try a regular block
 
 	if (HitData.resolvedReaction == EHitReaction::BlockBreak)
 	{
@@ -535,6 +538,7 @@ void UPlayerCombatComponent::ReceieveHit(FAtkHitData& HitData)
 		blockCount = maxBlockHits;
 	}
 	else if (HitData.resolvedReaction == EHitReaction::BlockHit) HitData.dmg = 0.0f;
+	else if (HitData.resolvedReaction == EHitReaction::Nullify) HitData.dmg = 0.0f;
 
 	// Reset block timers
 	FTimerManager& timerManager = world->GetTimerManager();
@@ -542,20 +546,21 @@ void UPlayerCombatComponent::ReceieveHit(FAtkHitData& HitData)
 	timerManager.SetTimer(TH_BlockRegenDelay, this, &UPlayerCombatComponent::StartRegenBlockCount, blockRegenDelay, false);
 }
 
-void UPlayerCombatComponent::HandlePerfectBlock(FAtkHitData& HitData)
+void UPlayerCombatComponent::TryBlock(FAtkHitData& HitData)
+{
+	++blockCount;
+	if (blockCount > maxBlockHits) HitData.resolvedReaction = EHitReaction::BlockBreak;
+	else                           HitData.resolvedReaction = EHitReaction::BlockHit;
+}
+
+void UPlayerCombatComponent::TryPerfectBlock(FAtkHitData& HitData)
 {
 	FPlayerAtkData* perfectBlockData = GetAtkData(perfectBlockAtkDataID, "Perfect Block");
-	if (!perfectBlockData || !perfectBlockData->montage) // If no perfect block montage, treat it as a regular block
-	{
-		++blockCount;
-		if (blockCount > maxBlockHits) HitData.resolvedReaction = EHitReaction::BlockBreak;
-		else                           HitData.resolvedReaction = EHitReaction::BlockHit;
-	}
+	if (!perfectBlockData || !perfectBlockData->montage) TryBlock(HitData); // If no perfect block montage, treat it as a regular block
 	else
 	{
 		HitData.resolvedReaction = EHitReaction::Nullify; // Perfect block nullifies the incoming hit
 		stateMachineComp->ClearActionState(); // Perfect block is a special case where the action state gets cleared
-		HitData.dmg = 0.0f; // Obviously take no damage
 		blockCount = 0; // Perfect blocks reset the block count
 		UpdateChakraMeterPercent(chakraRefundPerfectBlock); // Refund chakra to the player
 

@@ -66,17 +66,17 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Projectile|Hit Data|Special Properties", meta = (ToolTip = "Can this attack break blocks?"))
     bool bBlockBreaker = false;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Projectile|Hit Data|Special Properties", meta = (ToolTip = "Should this attack bypass poise?"))
+    bool bBypassPoise = false;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Projectile|Hit Data|Special Properties", meta = (ToolTip = "Is this the final hit of the attack?"))
     bool bIsFinalHit = true;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Projectile|Hit Data|Special Properties", meta = (ToolTip = "Is this the first hit of the attack?"))
     bool bIsFirstHit = true;
 
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Projectile|Hit Data|Special Properties", meta = (ToolTip = "Should this attack reduce the victim's poise to the lowest level?"))
-    bool bLowerPoise = false;
-
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Projectile|Hit Data|Special Properties", meta = (ClampMin = "0", EditCondition = "bLowerPoise", EditConditionHides, ToolTip = "How long the victim's poise should be lowered for"))
-    float lowerPoiseDuration = 3.0f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile|Hit Data|Special Properties", meta = (ClampMin = "0", ToolTip = "If > 0, the victim's poise will be set to 1 for this amount of time. 0 means don't lower"))
+    float lowerPoiseDuration = 0.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Projectile|Hit Data|Special Properties", meta = (Categories = "Element."))
     TArray<FGameplayTag> elements;
