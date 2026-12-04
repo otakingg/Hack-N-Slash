@@ -11,22 +11,23 @@
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHealthUpdate, float, NewPercent, float, PrevPercent);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnZeroHealth);
 
+class ICombatant;
+
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class HACK_N_SLASH_API UStatsComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 protected:
-	UPROPERTY(EditAnywhere)
-	bool bDebug = false;
+	ICombatant* iCombatant = nullptr;
 
 	UPROPERTY(EditAnywhere)
-	bool bDmgImmune = false; // Immune to damage?
+	bool bDebug = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TMap<EStat, float> stats; // Every stats value is a float
 
-	//virtual void BeginPlay() override;
+	virtual void BeginPlay() override;
 	//virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	
 public:
@@ -46,9 +47,6 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Stats")
 	void SetStat(EStat Stat, float Value);
-
-	UFUNCTION(BlueprintCallable, Category = "Stats")
-	void SetDmgImmunity(bool bImmune) { bDmgImmune = bImmune; }
 
 	UFUNCTION(BlueprintPure, Category = "Stats")
 	bool IsAlive() const { return GetStat(EStat::Health) > 0.0f; }

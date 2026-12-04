@@ -560,7 +560,7 @@ void UPlayerCombatComponent::TryPerfectBlock(FAtkHitData& HitData)
 	else
 	{
 		HitData.resolvedReaction = EHitReaction::Nullify; // Perfect block nullifies the incoming hit
-		stateMachineComp->ClearActionState(); // Perfect block is a special case where the action state gets cleared
+
 		blockCount = 0; // Perfect blocks reset the block count
 		UpdateChakraMeterPercent(chakraRefundPerfectBlock); // Refund chakra to the player
 
@@ -579,6 +579,10 @@ void UPlayerCombatComponent::TryPerfectBlock(FAtkHitData& HitData)
 			desiredRot.Roll = 0.0f;
 			ownerChar->SetActorRotation(desiredRot);
 		}
+
+		// Treat perfect block as entering the attack state since we want the attack state's "Exit State" functionality
+		UActionState* attackState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Attack);
+		if (!stateMachineComp->ChangeActionState(attackState, true)) stateMachineComp->ClearActionState();
 
 		PerformAttack(perfectBlockData, {0, 0}); // Perform the perfect block montage. The move input is irrelevant
 		//if (IDamageable* iDmgblAtkr = Cast<IDamageable>(HitData.damager)) iDmgblAtkr->Countered(ownerChar, "Perfect Block"); // Tell the damager they were perfect blocked

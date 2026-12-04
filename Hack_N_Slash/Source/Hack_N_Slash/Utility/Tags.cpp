@@ -132,6 +132,7 @@ namespace Tags
 
 	namespace Status
 	{
+		FGameplayTag DamageImmune      = FGameplayTag::RequestGameplayTag("Status.DamageImmune");
 		FGameplayTag MovementLocked    = FGameplayTag::RequestGameplayTag("Status.MovementLocked");
 		FGameplayTag MoveStatsOverride = FGameplayTag::RequestGameplayTag("Status.MoveStatsOverride");
 

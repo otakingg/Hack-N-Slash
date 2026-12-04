@@ -143,6 +143,7 @@ namespace Tags
 	// Heavily used by the State Machine to determine what character actions are allowed and what they're allowed to do
 	namespace Status
 	{
+		extern FGameplayTag DamageImmune; //Combatant is immune to damage
 		extern FGameplayTag MovementLocked; // Physically can't move
 		extern FGameplayTag MoveStatsOverride; // Character movement stats are overriden
 

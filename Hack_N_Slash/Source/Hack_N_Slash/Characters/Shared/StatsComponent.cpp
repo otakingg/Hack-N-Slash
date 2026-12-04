@@ -1,6 +1,10 @@
 #include "StatsComponent.h"
+#include "../../Interfaces/Combatant.h"
+#include "../../Utility/Tags.h"
 
 UStatsComponent::UStatsComponent() { PrimaryComponentTick.bCanEverTick = false; }
+
+void UStatsComponent::BeginPlay() { iCombatant = Cast<ICombatant>(GetOwner()); }
 
 // -------------------------- Queries --------------------------
 float UStatsComponent::GetStat(EStat Stat) const
@@ -23,7 +27,7 @@ void UStatsComponent::SetStat(EStat Stat, float Value) { if (stats.Contains(Stat
 /* -------------------------- Damage Application -------------------------- */
 float UStatsComponent::ApplyDamage(float Damage, float Penetration)
 {
-    if (bDmgImmune || GetStat(EStat::Health) <= 0.0f || GetStat(EStat::HealthMax) <= 0.0f) return 0.0f;
+    if (iCombatant && iCombatant->HasTag(Tags::Status::DamageImmune) || GetStat(EStat::Health) <= 0.0f || GetStat(EStat::HealthMax) <= 0.0f) return 0.0f;
 
 	float prevPercent = GetStat(EStat::Health) / GetStat(EStat::HealthMax);
 
