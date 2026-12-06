@@ -20,7 +20,7 @@ void UStateMachineComponent::BeginPlay()
         ownerChar->OnReachedJumpApex.AddDynamic(this, &UStateMachineComponent::HandleJumpApexReached);
     }
 
-    DecideMovementState(true);
+    DecideMovementState();
     ClearActionState();
 }
 
@@ -135,9 +135,7 @@ bool UStateMachineComponent::ChangeActionState(UActionState* NewState, bool bFor
 }
 
 void UStateMachineComponent::ClearActionState()
-{
-    //if (bDebug && GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Blue, FString::Printf(TEXT("[StateMachine] Trying to clear Action State")));
-    
+{   
     UActionState* noneState = GetActionStateByTag(Tags::StateMachine::Action::None);
     bool bClearedActionState = ChangeActionState(noneState, true);
 
@@ -148,7 +146,7 @@ void UStateMachineComponent::ClearActionState()
     }
 }
 
-void UStateMachineComponent::DecideMovementState(bool bForce) { for (const auto& state : movementStateInstances) if (ChangeMovementState(state, bForce)) break; }
+void UStateMachineComponent::DecideMovementState() { for (const auto& state : movementStateInstances) if (ChangeMovementState(state, false)) break; }
 
 /* ---------------- Event Forwarding ---------------- */
 
@@ -157,13 +155,13 @@ void UStateMachineComponent::HandleJumpApexReached() { if (currentActionState) c
 
 void UStateMachineComponent::HandleLanded(const FHitResult& Hit)
 {
-    DecideMovementState(false); // Refresh movement state when landing
+    DecideMovementState(); // Refresh movement state when landing
     if (currentActionState) currentActionState->OnLanded(Hit); // Let the current action state react to landing
 }
 
 void UStateMachineComponent::HandleMovementModeChanged(ACharacter* InCharacter, EMovementMode PrevMovementMode, uint8 PrevCustomMode)
 {
-    DecideMovementState(false); // Refresh movement state when movement mode is changed
+    DecideMovementState(); // Refresh movement state when movement mode is changed
     if (currentActionState) currentActionState->OnMovementModeChanged(InCharacter, PrevMovementMode, PrevCustomMode); // Let the current action state react to movement mode changed
 }
 

@@ -23,8 +23,6 @@ void UHitState::EnterState_Implementation()
 {
     Super::EnterState_Implementation();
     if (enemyBrainComp) enemyBrainComp->DeactivateSequence();
-    //if (moveComp) moveComp->StopMovementImmediately();
-    //if (locoComp) locoComp->ClearRootMotionSourceOverride();
 }
 
 void UHitState::ExitState_Implementation()
@@ -37,11 +35,10 @@ void UHitState::OnJumpApexReached_Implementation()
 {
     if (animInst)
     {
-        UAnimMontage* montage = animInst->GetCurrentActiveMontage();
-        if (montage)
+        if (UAnimMontage* montage = animInst->GetCurrentActiveMontage())
         {
-            animInst->Montage_JumpToSection("Apex", montage);
-            animInst->Montage_Resume(montage); // Just in case the montage needs it
+            animInst->Montage_JumpToSection("Apex", montage); // In case the montage has an "Apex" section
+            animInst->Montage_Resume(montage); // In case the montage needs it
         }
     }
 }
@@ -50,7 +47,7 @@ void UHitState::OnLanded(const FHitResult& Hit)
 {
     if (animInst)
     {
-        // Try to Ground Bounce, else just land
+        // Try to Ground Bounce, else land normally
         if (CanBounceGround() && animInst->PlayMontage(combatResComp->GetHitReactions().bounceGround)) BounceGround();
         else if (UAnimMontage* montage = animInst->GetCurrentActiveMontage())
         {
@@ -64,16 +61,17 @@ void UHitState::OnAnimNotify_Implementation(const FGameplayTag& NotifyTag)
 {
     Super::OnAnimNotify_Implementation(NotifyTag);
 
-    if (NotifyTag.MatchesTagExact(Tags::NotifyEvent::StateMachine::TryBounceGround) && animInst) // Try to ground bounce, else try to land
+    if (NotifyTag.MatchesTagExact(Tags::NotifyEvent::StateMachine::TryBounceGround) && animInst) // Try to ground bounce
     {
+        // Define grounded
         bool bGrounded = false;
         if (ownerStateMachineComp) bGrounded = ownerStateMachineComp->IsGrounded();
         else if (moveComp) bGrounded = moveComp->IsMovingOnGround();
 
-        if (bGrounded)
+        if (bGrounded) // If we're grounded
         {
-            if (CanBounceGround() && animInst->PlayMontage(combatResComp->GetHitReactions().bounceGround)) BounceGround();
-            else if (UAnimMontage* montage = animInst->GetCurrentActiveMontage())
+            if (CanBounceGround() && animInst->PlayMontage(combatResComp->GetHitReactions().bounceGround)) BounceGround(); // If can ground bounce, do it
+            else if (UAnimMontage* montage = animInst->GetCurrentActiveMontage()) // Else, land normally
             {
                 animInst->Montage_JumpToSection("Land", montage);
                 animInst->Montage_Resume(montage);
@@ -86,9 +84,9 @@ void UHitState::OnAnimNotify_Implementation(const FGameplayTag& NotifyTag)
         if (ownerStateMachineComp) bGrounded = ownerStateMachineComp->IsGrounded();
         else if (moveComp) bGrounded = moveComp->IsMovingOnGround();
 
-        if (bGrounded)
+        if (bGrounded) // If we're grounded
         {
-            if (UAnimMontage* montage = animInst->GetCurrentActiveMontage())
+            if (UAnimMontage* montage = animInst->GetCurrentActiveMontage()) // Land
             {
                 animInst->Montage_JumpToSection("Land", montage);
                 animInst->Montage_Resume(montage);
@@ -264,5 +262,5 @@ void UHitState::BounceGround()
     float duration = FMath::Clamp(bounceDist / 2000.0f, 0.1f, 1.0f); // Clamp bounce duration for combat feel
     FVector velocity = (bounceLoc - ownerLoc).GetSafeNormal() * (bounceDist / duration);
     locoComp->ApplyRootMotionSourceConstant(duration, velocity, ERootMotionFinishVelocityMode::ClampVelocity, FVector::ZeroVector, groundBounceData.clampVelocityOnFinish, groundBounceData.strengthOverTime, groundBounceData.bAdditive);
-    groundBounceData.Reset(); // Reset gorund bounce data so when landing again, the character doesn't bounce again
+    groundBounceData.Reset(); // Reset ground bounce data so when landing again, the character doesn't bounce again
 }

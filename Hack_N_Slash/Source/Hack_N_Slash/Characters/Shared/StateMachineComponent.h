@@ -60,7 +60,7 @@ protected:
     void InitializeActionMap(); // Initialize all the aciton states
     void InitializeMovementMap(); // Initialize all the movement states
 
-    void DecideMovementState(bool bForce); // Decides which movement state to enter
+    void DecideMovementState(); // Decides which movement state to enter
     static bool CanTransition(const UCharacterState* Current, const UCharacterState* Next, bool bForce); // Can this state be entered?
 
     UFUNCTION() void HandleJumpApexReached();

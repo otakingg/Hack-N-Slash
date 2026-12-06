@@ -70,6 +70,9 @@ public:
     FGameplayTag GetStateTag() const { return stateTag; }
 };
 
+/**
+ * Movement layer base
+ */
 UCLASS(Abstract)
 class HACK_N_SLASH_API UMovementState : public UCharacterState
 {

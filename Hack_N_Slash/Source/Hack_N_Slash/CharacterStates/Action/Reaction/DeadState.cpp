@@ -78,7 +78,7 @@ void UDeadState::ReceiveHit_Implementation(const FAtkHitData& HitData)
 
     if (!animInst || !combatResComp) return;
 
-    bool bApplyKnockback = true;
+    bool bApplyKnockback = true; // Flag for deciding wether to apply hit knockback or not
     UAnimMontage* hitReaction = nullptr;
 
     if (HitData.resolvedReaction == EHitReaction::Air)                     hitReaction = combatResComp->GetHitReactions().air;
@@ -90,7 +90,7 @@ void UDeadState::ReceiveHit_Implementation(const FAtkHitData& HitData)
     else if (HitData.resolvedReaction == EHitReaction::LaunchUp)           hitReaction = combatResComp->GetHitReactions().launchUp;
     else
     {
-        bApplyKnockback = false;
+        bApplyKnockback = false; // Don't apply knockback on a standard death montage
         hitReaction = combatResComp->GetHitReactions().death;
         if (ownerChar) ownerChar->SetActorEnableCollision(false);
     }

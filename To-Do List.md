@@ -2,6 +2,7 @@ To-Do List
 ____________
 
 Bugs
+* Combat: Targeting Comp: Keyboard target switching works even when locked-off
 * Combat: Trace Comp: Occaisionally the current hit data gets cleared unintentioanlly
 
 Overhaul
@@ -17,13 +18,14 @@ Camera
 * Player Lock-off camera
 * Player Lock-on camera
 
+
 Combat
-* Animation Dual: Player multiple animations at once
+* Animation Pairs: Player multiple animations at once
     * EX: Executions
 * Fight Director
 * Player Parry
 * Player Perfect Dodge
-* Trace: Add groups to hitboxes
+
 
 EQS
 * Add Test: Location is within player sight
@@ -46,6 +48,7 @@ UI
 * Move List
 * Settings Menu
 * Start Menu
+
 
 Utility
 * Dialogue System

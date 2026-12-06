@@ -143,7 +143,7 @@ void UActionState::OnAnimNotify_Implementation(const FGameplayTag& NotifyTag)
 
 FGameplayTag UActionState::ResolvePlayerAction_Implementation(const FGameplayTag& PlayerAction)
 {
-    FGameplayTagContainer doNothingTags;
+    FGameplayTagContainer doNothingTags; // Tags that should usually be ignored
     doNothingTags.AddTag(Tags::PlayerAction::BlockRelease); // Override in block state
     doNothingTags.AddTag(Tags::PlayerAction::RegenChakraRelease); // Override in regen chakra state
 

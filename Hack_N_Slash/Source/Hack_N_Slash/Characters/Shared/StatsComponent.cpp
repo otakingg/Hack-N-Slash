@@ -38,7 +38,7 @@ float UStatsComponent::ApplyDamage(float Damage, float Penetration)
 	float defense = GetStat(EStat::Defense);
 	float effectiveDefense = defense > 0.0f ? defense - (defense * Penetration) : 0.0f; // Apply penetration
 
-	Damage *= (100.0f / (100.0f + effectiveDefense)); //Diminsihing returns formula
+	Damage *= (100.0f / (100.0f + effectiveDefense)); // Diminishing returns formula
 	stats[EStat::Health] = FMath::Clamp(stats[EStat::Health] - Damage, 0.0f, stats[EStat::HealthMax]);
 
 	float newPercent = GetStat(EStat::Health) / GetStat(EStat::HealthMax);
