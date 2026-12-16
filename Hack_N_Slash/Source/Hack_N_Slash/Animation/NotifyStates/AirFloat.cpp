@@ -2,7 +2,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
-#include "../../Interfaces/Combatant.h"
+#include "../../Characters/Shared/LocomotionComponent.h"
 #include "../../Utility/Tags.h"
 
 UAirFloat::UAirFloat()
@@ -22,9 +22,6 @@ void UAirFloat::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
     UCharacterMovementComponent* charMoveComp = ownerChar->GetCharacterMovement();
     if (!charMoveComp) return;
 
-    ICombatant* iCombatant = Cast<ICombatant>(ownerChar);
-    if (iCombatant) iCombatant->AddTag(Tags::Status::MoveStatsOverride);
-
     if (ownerChar->IsJumpProvidingForce()) ownerChar->StopJumping();
 
     charMoveComp->GravityScale = gravity;
@@ -41,10 +38,6 @@ void UAirFloat::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* A
     ACharacter* ownerChar = MeshComp->GetOwner<ACharacter>();
     if (!ownerChar) return;
 
-    UCharacterMovementComponent* charMoveComp = ownerChar->GetCharacterMovement();
-    if (!charMoveComp) return;
-
-    ICombatant* iCombatant = Cast<ICombatant>(ownerChar);
-    if (iCombatant) iCombatant->RemoveTag(Tags::Status::MoveStatsOverride);
-    else charMoveComp->GravityScale = 1.0f;
+    ULocomotionComponent* locoComp = ownerChar->FindComponentByClass<ULocomotionComponent>();
+    if (locoComp) locoComp->RefreshMovementStats();
 }

@@ -8,7 +8,7 @@ UEnemyBrain::UEnemyBrain()
     #endif
 }
 
-void UEnemyBrain::Notify(USkeletalMeshComponent *MeshComp, UAnimSequenceBase *Animation, const FAnimNotifyEventReference &EventReference)
+void UEnemyBrain::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase *Animation, const FAnimNotifyEventReference& EventReference)
 {
     if (!MeshComp) return;
 

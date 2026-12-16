@@ -100,7 +100,7 @@ public:
     // Movement feedback
     UFUNCTION(BlueprintNativeEvent, Category = "State")
     void OnJumpApexReached();
-    virtual void OnJumpApexReached_Implementation() {}
+    virtual void OnJumpApexReached_Implementation();
     virtual void OnLanded(const FHitResult& Hit) {}
     virtual void OnMovementModeChanged(ACharacter* InCharacter, EMovementMode PrevMovementMode, uint8 PrevCustomMode) {}
     

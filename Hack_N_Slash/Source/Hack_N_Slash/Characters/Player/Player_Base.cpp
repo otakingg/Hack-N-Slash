@@ -66,14 +66,39 @@ void APlayer_Base::EndPlay(const EEndPlayReason::Type EndPlayReason)
 // Called to bind functionality to input
 void APlayer_Base::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) { Super::SetupPlayerInputComponent(PlayerInputComponent); }
 
-void APlayer_Base::TryAction(const FGameplayTag& Action, const FVector2D& Look, const FVector2D& Move)
+void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, const FVector2D Move)
 {
-	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)                             combatComp->Attack(Action, Move);
-	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockStart) && combatComp)               combatComp->BlockStart();
-	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockHold) && combatComp)                combatComp->BlockHold();
+	// NOTE: Don't buffer hold actions, as they don't really make sense to buffer since the player will continuously hold the action
+
+	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)
+	{
+		bool bCanSetBuffer = false;
+		if (combatComp->Attack(Action, Move, bCanSetBuffer))
+		{
+			inputComp->ClearActionBuffer();
+			inputComp->ResetInputTimingsAtk();
+		}
+		else if (bCanSetBuffer && Action != Tags::PlayerAction::AttackHeavyHold && Action != Tags::PlayerAction::AttackLightHold && Action != Tags::PlayerAction::AttackNinjutsuHold) inputComp->SetActionBuffer(Action, Move);
+	}
+	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockStart) && combatComp)
+	{
+		if (combatComp->BlockStart()) inputComp->ClearActionBuffer();
+	}
+	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockHold) && combatComp)
+	{
+		if (combatComp->BlockHold()) inputComp->ClearActionBuffer();
+	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockRelease) && combatComp)             combatComp->BlockStop();
-	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && combatComp)                    combatComp->Dodge(Move);
-	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpStart) && locoComp)                  locoComp->JumpStart();
+	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && combatComp)
+	{
+		if (combatComp->Dodge(Move)) inputComp->ClearActionBuffer();
+		else                         inputComp->SetActionBuffer(Action, Move);
+	}
+	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpStart) && locoComp)
+	{
+		if (locoComp->JumpStart()) inputComp->ClearActionBuffer();
+		else                       inputComp->SetActionBuffer(Action, Move);
+	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpRelease) && locoComp)                locoComp->JumpStop();
 	else if (Action.MatchesTagExact(Tags::PlayerAction::LockOnOffStart) && playerTargettingComp) playerTargettingComp->ToggleLockOn();
 	else if (Action.MatchesTagExact(Tags::PlayerAction::LookMouse) && playerCamComp)             playerCamComp->AddLookMouseInput(Look);
@@ -83,15 +108,29 @@ void APlayer_Base::TryAction(const FGameplayTag& Action, const FVector2D& Look, 
 		if (inputComp) inputComp->AddToMoveInputHistory(Move);
 		if (locoComp) locoComp->Move(Move);
 	}
-	else if (Action.MatchesTagExact(Tags::PlayerAction::RegenChakraHold) && combatComp)          combatComp->RegenChakraHold();
+	else if (Action.MatchesTagExact(Tags::PlayerAction::RegenChakraHold) && combatComp)
+	{
+		if (combatComp->RegenChakraHold()) inputComp->ClearActionBuffer();
+	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::RegenChakraRelease) && combatComp)       combatComp->RegenChakraStop();
 }
 
-void APlayer_Base::TryBufferedAction(const FGameplayTag& Action, const FVector2D& Move)
-{	
-	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)            combatComp->Attack(Action, Move, true);
-	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && combatComp)   combatComp->Dodge(Move, true);
-	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpStart) && locoComp) locoComp->JumpStart(true);
+void APlayer_Base::TryBufferedAction(const FGameplayTag Action, const FVector2D Move)
+{
+	// NOTE: Don't set any new buffered actions from this function as it's being calle dby the buffer system already. Buffered actions can't buffer new actions
+
+	bool bSuccess = false;
+
+	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)
+	{
+		bool bCanSetBuffer = false;
+		bSuccess = combatComp->Attack(Action, Move, bCanSetBuffer);
+		if (bSuccess) inputComp->ResetInputTimingsAtk();
+	}
+	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && combatComp)   bSuccess = combatComp->Dodge(Move);
+	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpStart) && locoComp) bSuccess = locoComp->JumpStart();
+
+	if (bSuccess) inputComp->ClearActionBuffer();
 }
 
 void APlayer_Base::SwitchTarget(float Yaw) { if (playerTargettingComp) playerTargettingComp->LockOnBasedOnYaw(Yaw); }

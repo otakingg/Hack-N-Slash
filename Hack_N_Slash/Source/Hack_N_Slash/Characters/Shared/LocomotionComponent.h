@@ -10,12 +10,10 @@
 // Defines all the properties associated with the different movement modes
 // Handles LaunchCharacter, Root Motion Sources, Jumping, etc.
 
-class AEnemyController;
 class ICombatant;
 class UCharacterMovementComponent;
 class UCombatantAnimInstance;
 class UMotionWarpingComponent;
-class UPlayerInputComponent;
 class UStateMachineComponent;
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
@@ -28,10 +26,8 @@ protected:
     bool bDebug = false;
 
     ICombatant* iCombatant = nullptr;
-    UPROPERTY(Transient) UCombatantAnimInstance* animInst = nullptr;
-	UPROPERTY(Transient) AEnemyController* enemyController = nullptr;
-	UPROPERTY(Transient) UPlayerInputComponent* inputComp = nullptr;
     UPROPERTY(Transient) ACharacter* ownerChar = nullptr;
+    UPROPERTY(Transient) UCombatantAnimInstance* animInst = nullptr;
     UPROPERTY(Transient) UMotionWarpingComponent* motionWarpComp = nullptr;
     UPROPERTY(Transient) UCharacterMovementComponent* moveComp = nullptr;
     UPROPERTY(Transient) UStateMachineComponent* stateMachineComp = nullptr;
@@ -69,9 +65,6 @@ protected:
 
     UPROPERTY(EditAnywhere, Category = "Locomotion|Ground", meta = (ClampMin = "0.0"))
     float groundMaxSpeed = 800.0f;
-
-    UPROPERTY(EditAnywhere, Category = "Locomotion|Ground", meta = (ClampMin = "0.0"))
-    float groundMaxSpeedSprint = 1000.0f;
 
     UPROPERTY(EditAnywhere, Category = "Locomotion|Ground", meta = (ClampMin = "0.0"))
     float groundFriction = 10.0f;
@@ -128,10 +121,10 @@ public:
 
     /* ---------------- Movement Tuning ---------------- */
     UFUNCTION(BlueprintCallable, Category = "Locomotion")
-    void RefreshMovementStats(); // Reset movement properties to default values
+    void RefreshMovementStats();
     
     /* ---------------- Movement Actions ------------------------------*/
-    void Move(const FVector2D& Move); // Uses the "AddMovementInput" function
+    bool Move(const FVector2D& Move); // Uses the "AddMovementInput" function
 
     UFUNCTION(BlueprintCallable, Category = "Locomotion", meta = (ToolTip = "Uses the 'MoveToActor' function from the AIController class"))
     void MoveToActorAI(AActor* Actor, const float AcceptanceRadius = 50.0f, const bool bStopOnOverlap = true, const bool bUsePathfinding = true, const bool bCanStrafe = false, const bool bAllowPartialPath = true);
@@ -139,9 +132,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Locomotion", meta = (ToolTip = "Uses the 'MoveToLocation' function from the AIController class"))
     void MoveToLocationAI(const FVector Loc, const float AcceptanceRadius = 50.0f, const bool bStopOnOverlap = false, const bool bUsePathfinding = true, const bool bProjectDestinationToNavigation = true, const bool bCanStrafe = true, const bool bAllowPartialPath = true);
 
-    void JumpStart(bool bBuffer = false); // Uses Unreal's "Jump" funciton
+    bool JumpStart(); // Uses Unreal's "Jump" funciton
     void JumpStop(); // Uses Unreal's "StopJumping" funciton
-    void LaunchCharacterHNS(FVector Velocity, bool OverrideXY = true, bool OverrideZ = true, AActor* Actor = nullptr); // Uses unreal's "LaunchCharacter" function
+    void LaunchChar(FVector Velocity, bool OverrideXY = true, bool OverrideZ = true, AActor* Actor = nullptr); // Uses unreal's "LaunchCharacter" function
     
 	/* ---------------- Warping ------------------------------*/
     UFUNCTION(BlueprintPure, Category = "Locomotion")

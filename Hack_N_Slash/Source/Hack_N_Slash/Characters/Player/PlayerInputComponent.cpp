@@ -99,7 +99,7 @@ void UPlayerInputComponent::HandlePlayerInput(EPlayerInput PlayerInput, const FV
 	player->TryAction(playerAction, LookVector, MoveVector);
 }
 
-void UPlayerInputComponent::ResetInputTimings()
+void UPlayerInputComponent::ResetInputTimingsAtk()
 {
 	startTimeAtkHeavy = -1.0f;
 	heldTimeAtkHeavy = 0.0f;
@@ -112,7 +112,7 @@ void UPlayerInputComponent::ResetInputTimings()
 }
 
 /* ------------ Buffer ---------------- */
-void UPlayerInputComponent::SetActionBuffer(const FGameplayTag& Action, const FVector2D& MoveVector)
+void UPlayerInputComponent::SetActionBuffer(const FGameplayTag Action, const FVector2D MoveVector)
 {
 	UWorld* world = GetWorld();
 	if (!world) return;
@@ -140,10 +140,7 @@ void UPlayerInputComponent::TryBufferedAction()
 	else
 	{
 		if (bDebug && GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Blue, TEXT("[PlayerInputComp] Trying Buffered Action"));
-		
-		FGameplayTag action = bufferedAction.action;
-		FVector2D moveVector = bufferedAction.moveVector;
-		player->TryBufferedAction(action, moveVector);
+		player->TryBufferedAction(bufferedAction.action, bufferedAction.moveVector);
 	}
 }
 
@@ -155,7 +152,7 @@ void UPlayerInputComponent::ClearActionBuffer()
 }
 
 /* ---------------- Movement Motions -------------------- */
-int32 UPlayerInputComponent::DirectionToIndex(EMotion Direction)
+int32 UPlayerInputComponent::DirectionToIndex(EMotion Direction) const
 {
     switch (Direction)
     {

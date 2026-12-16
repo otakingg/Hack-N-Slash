@@ -61,6 +61,14 @@ bool UPlayerCombatComponent::EnsureReferences()
         return false;
     }
 
+	if (!iCombatant) iCombatant = Cast<ICombatant>(ownerChar);
+	if (!iCombatant)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[UPlayerCombatComponent] Owner does not implement ICombatant: %s"), *GetNameSafe(ownerChar));
+		return false;
+	}
+
+
 	if (!inputComp) inputComp = ownerChar->FindComponentByClass<UPlayerInputComponent>();
 	if (!inputComp)
     {
@@ -74,13 +82,6 @@ bool UPlayerCombatComponent::EnsureReferences()
         UE_LOG(LogTemp, Warning, TEXT("[UPlayerCombatComponent] No StateMachineComponent on: %s"), *GetNameSafe(ownerChar));
         return false;
     }
-
-	if (!iCombatant) iCombatant = Cast<ICombatant>(ownerChar);
-	if (!iCombatant)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("[UPlayerCombatComponent] Owner does not implement ICombatant: %s"), *GetNameSafe(ownerChar));
-		return false;
-	}
 
 	if (!locoComp) locoComp = ownerChar->FindComponentByClass<ULocomotionComponent>();
 	if (!combatResComp) combatResComp = ownerChar->FindComponentByClass<UCombatResolutionComponent>();
@@ -101,10 +102,10 @@ void UPlayerCombatComponent::ChangeChakraNature(EChakraNature Nature)
 	}
 }
 
-void UPlayerCombatComponent::RegenChakraHold()
+bool UPlayerCombatComponent::RegenChakraHold()
 {
 	UWorld* world = GetWorld();
-	if (!world || !EnsureReferences()) return;
+	if (!world || !EnsureReferences()) return false;
 	else if (iCombatant->HasTag(Tags::StateMachine::Action::Combat::RegenChakra) && chakraRegenTimeStamp > 0 && world->GetTimeSeconds() - chakraRegenTimeStamp >= chakraRegenRate)
 	{
 		UpdateChakraMeterPercent(chakraRegenPercent);
@@ -121,13 +122,12 @@ void UPlayerCombatComponent::RegenChakraHold()
 	else if (regenChakraMont)
 	{
 		UActionState* regenChakraState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::RegenChakra);
-		if (!stateMachineComp->ChangeActionState(regenChakraState, false)) return;
-
-		inputComp->ClearActionBuffer();
+		if (!stateMachineComp->ChangeActionState(regenChakraState, false)) return false;
 
 		if (animInst->PlayMontage(regenChakraMont)) chakraRegenTimeStamp = world->GetTimeSeconds();
 		else stateMachineComp->ClearActionState();
 	}
+	return true;
 }
 
 void UPlayerCombatComponent::RegenChakraStop()
@@ -251,30 +251,27 @@ bool UPlayerCombatComponent::HasHigherAtkPriority(FPlayerAtkData* CurrentChoice,
 	return EvaluatingChoice->bInputDelay && !CurrentChoice->bInputDelay; // Input Delay has next prioirty
 }
 
-void UPlayerCombatComponent::Attack(const FGameplayTag& ActionTag, const FVector2D& Move, bool bBuffer)
+bool UPlayerCombatComponent::Attack(const FGameplayTag& ActionTag, const FVector2D& Move, bool& bCanSetBuffer)
 {
-	if (!EnsureReferences()) return;
+	bCanSetBuffer = false;
+	if (!EnsureReferences()) return false;
 
 	// 1: Get Potential atk Data
 	FPlayerAtkData* potentialAtkData = GetPotentialAtkData(ActionTag, Move);
-	if (!potentialAtkData || !potentialAtkData->montage) return;
-
+	if (!potentialAtkData || !potentialAtkData->montage) return false;
 
 	// 2: Try to enter attack state
 	UActionState* attackState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Attack);
 	if (!stateMachineComp->ChangeActionState(attackState, false))
 	{
-		// Buffered actions can't set a new buffered action. Also, don't buffer hold attacks
-		if (!bBuffer && ActionTag != Tags::PlayerAction::AttackHeavyHold && ActionTag != Tags::PlayerAction::AttackLightHold) inputComp->SetActionBuffer(potentialAtkData->actionTag, Move);
-		return;
+		bCanSetBuffer = true;
+		return false;
 	}
-	else inputComp->ClearActionBuffer();
-
 
 	// 3: Perform the attack
 	PerformAttack(potentialAtkData, Move);
 
-	return;
+	return true;
 }
 
 FPlayerAtkData* UPlayerCombatComponent::GetPotentialAtkData(const FGameplayTag& ActionTag, const FVector2D& Move)
@@ -325,7 +322,6 @@ void UPlayerCombatComponent::PerformAttack(FPlayerAtkData* AtkData, const FVecto
 	currentAtkData = AtkData; // Set current attack data to new attack data
 	move = Move; // Set current move stick value to new move stick value
 	bResetCombo = false; // Every attack sets this to false. Use animation notifies to set it to true
-	inputComp->ResetInputTimings(); // Performing the chosen attack, so reset input timings as they affect attack decision making
 
 	if (animInst->PlayMontage(currentAtkData->montage, currentAtkData->montageSection))
 	{
@@ -364,32 +360,40 @@ FPlayerAtkData UPlayerCombatComponent::GetAtkData_BP(const FName& ID, const FStr
 }
 
 /* -------------------------- Block ----------------------------------------*/
-void UPlayerCombatComponent::BlockStart()
+bool UPlayerCombatComponent::BlockStart()
 {
 	UWorld* world = GetWorld();
-	if (!world || !EnsureReferences() || !blockMontage) return;
+	if (!world || !EnsureReferences() || !blockMontage) return false;
 
-	if (!stateMachineComp->ChangeActionState(stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Block), false)) return;
+	// Try to enter "Block" state
+	if (!stateMachineComp->ChangeActionState(stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Block), false)) return false;
 
-	inputComp->ClearActionBuffer();
-
+	// Try to play block montage
 	if (animInst->PlayMontage(blockMontage))
 	{
 		bPerfectBlockWindow = true;
 		world->GetTimerManager().SetTimer(TH_BlockPerfect, this, &UPlayerCombatComponent::ClosePerfectBlockWindow, perfectBlockWindow, false);
+		return true;
 	}
-	else stateMachineComp->ClearActionState();
+	else
+	{
+		stateMachineComp->ClearActionState();
+		return false;
+	}
 }
 
-void UPlayerCombatComponent::BlockHold()
+bool UPlayerCombatComponent::BlockHold()
 {
-	if (!EnsureReferences() || !blockMontage) return;
+	if (!EnsureReferences() || !blockMontage) return false;
 
-	if (!stateMachineComp->ChangeActionState(stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Block), false)) return; // Try entering block state
+	if (!stateMachineComp->ChangeActionState(stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Block), false)) return false;
 
-	inputComp->ClearActionBuffer();
-
-	if (!animInst->PlayMontage(blockMontage)) stateMachineComp->ClearActionState();
+	if (animInst->PlayMontage(blockMontage)) return true;
+	else
+	{
+		stateMachineComp->ClearActionState();
+		return false;
+	}
 }
 
 void UPlayerCombatComponent::BlockStop()
@@ -430,21 +434,16 @@ void UPlayerCombatComponent::RegenBlockCount()
 }
 
 /* -------------------------- Dodge ----------------------------------------*/
-void UPlayerCombatComponent::Dodge(const FVector2D& Move, bool bBuffer)
+bool UPlayerCombatComponent::Dodge(const FVector2D& Move)
 {
-	if (!EnsureReferences() || !locoComp) return;
+	if (!EnsureReferences() || !locoComp) return false;
 
 	UWorld* world = GetWorld();
-	if (!world) return;
+	if (!world) return false;
 
 	// 1) Try to enter the dodge state
 	UActionState* dodgeState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Dodge);
-	if (!stateMachineComp->ChangeActionState(dodgeState, false))
-	{
-		if (!bBuffer) inputComp->SetActionBuffer(Tags::PlayerAction::Dodge, Move); // Only set a new buffer if this function isn't being called by a buffer
-		return;
-	}
-	else inputComp->ClearActionBuffer();
+	if (!stateMachineComp->ChangeActionState(dodgeState, false)) return false;
 
 	// 2) Get the appropriate dodge montage
 	currentDodgeMont = nullptr;
@@ -473,7 +472,7 @@ void UPlayerCombatComponent::Dodge(const FVector2D& Move, bool bBuffer)
 	if (!animInst->PlayMontage(dodgeMont))
 	{
 		stateMachineComp->ClearActionState();
-		return;
+		return false;
 	}
 	currentDodgeMont = dodgeMont; // Set the current dodge montage to the calculated one
 
@@ -484,9 +483,10 @@ void UPlayerCombatComponent::Dodge(const FVector2D& Move, bool bBuffer)
 		stateMachineComp->ClearActionState();
 		animInst->Montage_Stop(0.25f, currentDodgeMont);
 		currentDodgeMont = nullptr;
-		return;
+		return false;
 	}
 	dodgeRootMovement->OnComplete.AddDynamic(this, &UPlayerCombatComponent::EndDodge);
+	return true;
 }
 
 void UPlayerCombatComponent::EndDodge(UAsyncRootMovement* RootMovement)
@@ -585,7 +585,6 @@ void UPlayerCombatComponent::TryPerfectBlock(FAtkHitData& HitData)
 		if (!stateMachineComp->ChangeActionState(attackState, true)) stateMachineComp->ClearActionState();
 
 		PerformAttack(perfectBlockData, {0, 0}); // Perform the perfect block montage. The move input is irrelevant
-		//if (IDamageable* iDmgblAtkr = Cast<IDamageable>(HitData.damager)) iDmgblAtkr->Countered(ownerChar, "Perfect Block"); // Tell the damager they were perfect blocked
 	}
 }
 

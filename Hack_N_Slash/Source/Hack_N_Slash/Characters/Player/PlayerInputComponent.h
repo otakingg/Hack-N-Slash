@@ -91,7 +91,7 @@ protected:
 
 	UFUNCTION() void TryBufferedAction();
 
-	static int32 DirectionToIndex(EMotion Direction); // Maps each of the 8 cardinal input directions to an integer
+	int32 DirectionToIndex(EMotion Direction) const; // Maps each of the 8 cardinal input directions to an integer
 	bool AreDirectionsAdjacent(EMotion DirectionA, EMotion DirectionB, int32 Tolerance) const; // Determinces if 2 directions are adjacent. "Tolerance" determines what adjacent means
 	
 	bool PerformedLinearMotion(EMotion Start, EMotion End) const; // BackForward, LeftRight, etc.
@@ -105,10 +105,10 @@ public:
 	float GetHeldTimeAtkLight() const { return heldTimeAtkLight; }
 	float GetHeldTimeAtkNinjutsu() const { return heldTimeAtkNinjutsu; }
 
-	void ResetInputTimings();
+	void ResetInputTimingsAtk(); // Resets the input timings for all attack inputs
 
 	/* --------------- Buffer ---------------------------*/
-	void SetActionBuffer(const FGameplayTag& Action, const FVector2D& MoveVector = FVector2D::ZeroVector);
+	void SetActionBuffer(const FGameplayTag Action, const FVector2D MoveVector = FVector2D::ZeroVector);
 	void ClearActionBuffer();
 
 	/* ---------------- Movement Motions -------------------- */

@@ -61,10 +61,7 @@ public:
     virtual void EnterState_Implementation() override;
     virtual void ExitState_Implementation() override;
 
-    // Movement feedback
-    virtual void OnJumpApexReached_Implementation() override;
-    virtual void OnLanded(const FHitResult& Hit) override;
-
+    virtual void OnLanded(const FHitResult& Hit) override; // Movement feedback
     virtual void OnAnimNotify_Implementation(const FGameplayTag& NotifyTag) override; // Animation Feedback
     virtual void ReceiveHit_Implementation(const FAtkHitData& HitData) override; // Combat Feedback
 };

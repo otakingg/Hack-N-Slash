@@ -31,5 +31,5 @@ void UMoveToFloor::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* A
     else UKismetSystemLibrary::LineTraceSingle(world, startLoc, endLoc, UEngineTypes::ConvertToTraceType(ECC_Visibility), false, ignoredActors, EDrawDebugTrace::None, outHit, true, FLinearColor::Red, FLinearColor::Green, 0.5f);
 
     if (outHit.bBlockingHit) locoComp->ApplyRootMotionSourceMoveTo(outHit.TraceEnd, duration, bRestrictSpeedToExpected, velocityOnFinishMode, velocityOnFinish, clampVelocityOnFinish);
-    else locoComp->LaunchCharacterHNS({0.0f, 0.0f, -5000.0f}, true, true); // If no floor was found, do this as a fallback
+    else locoComp->LaunchChar({0.0f, 0.0f, -5000.0f}, true, true); // If no floor was found, do this as a fallback
 }

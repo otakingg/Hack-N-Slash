@@ -134,7 +134,19 @@ FGameplayTag UMovementState::ResolvePlayerInput_Implementation(EPlayerInput Play
         return Tags::PlayerAction::None;
     }
 }
+
 /*--------------------------------- UActionState ---------------------------------*/
+void UActionState::OnJumpApexReached_Implementation()
+{
+    if (animInst)
+    {
+        if (UAnimMontage* montage = animInst->GetCurrentActiveMontage())
+        {
+            animInst->Montage_JumpToSection("Apex", montage); // In case the montage has an "Apex" section
+            animInst->Montage_Resume(montage); // In case the montage needs it
+        }
+    }
+}
 
 void UActionState::OnAnimNotify_Implementation(const FGameplayTag& NotifyTag)
 {

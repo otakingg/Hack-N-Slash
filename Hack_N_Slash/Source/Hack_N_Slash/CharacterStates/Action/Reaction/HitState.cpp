@@ -31,18 +31,6 @@ void UHitState::ExitState_Implementation()
     Super::ExitState_Implementation();
 }
 
-void UHitState::OnJumpApexReached_Implementation()
-{
-    if (animInst)
-    {
-        if (UAnimMontage* montage = animInst->GetCurrentActiveMontage())
-        {
-            animInst->Montage_JumpToSection("Apex", montage); // In case the montage has an "Apex" section
-            animInst->Montage_Resume(montage); // In case the montage needs it
-        }
-    }
-}
-
 void UHitState::OnLanded(const FHitResult& Hit)
 {
     if (animInst)

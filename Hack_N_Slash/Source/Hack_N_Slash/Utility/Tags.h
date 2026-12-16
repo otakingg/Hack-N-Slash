@@ -145,7 +145,6 @@ namespace Tags
 	{
 		extern FGameplayTag DamageImmune; //Combatant is immune to damage
 		extern FGameplayTag MovementLocked; // Physically can't move
-		extern FGameplayTag MoveStatsOverride; // Character movement stats are overriden
 
 		namespace ActionBlocked // A character action is blocked
 		{

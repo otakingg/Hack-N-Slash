@@ -1,4 +1,5 @@
 #include "LocomotionComponent.h"
+#include "AIController.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -7,8 +8,6 @@
 
 #include "../../Animation/AnimInstances/CombatantAnimInstance.h"
 #include "../../Interfaces/Combatant.h"
-#include "../../Controllers/EnemyController.h"
-#include "../Player/PlayerInputComponent.h"
 #include "../Shared/StateMachineComponent.h"
 
 ULocomotionComponent::ULocomotionComponent() { PrimaryComponentTick.bCanEverTick = false; }
@@ -54,9 +53,7 @@ bool ULocomotionComponent::EnsureReferences()
 		return false;
 	}
 
-	if (!enemyController) enemyController = ownerChar->GetController<AEnemyController>();
     if (!motionWarpComp) motionWarpComp = ownerChar->FindComponentByClass<UMotionWarpingComponent>();
-    if (!inputComp) inputComp = ownerChar->FindComponentByClass<UPlayerInputComponent>();
     if (!animInst) if (USkeletalMeshComponent* skeletalMeshComp = ownerChar->GetMesh()) animInst = Cast<UCombatantAnimInstance>(skeletalMeshComp->GetAnimInstance());
 
     return true;
@@ -65,7 +62,7 @@ bool ULocomotionComponent::EnsureReferences()
 /* ---------------- Movement Tuning ---------------- */
 void ULocomotionComponent::RefreshMovementStats()
 {
-    if (!EnsureReferences() || iCombatant->HasTag(Tags::Status::MoveStatsOverride, true)) return;
+    if (!EnsureReferences()) return;
 
     moveComp->GravityScale = gravity;
     moveComp->MaxAcceleration = maxAcceleration;
@@ -147,12 +144,12 @@ bool ULocomotionComponent::IsCoyoteJump()
 }
 
 /* ---------------- Movement Actions ------------------------------*/
-void ULocomotionComponent::Move(const FVector2D& Move)
+bool ULocomotionComponent::Move(const FVector2D& Move)
 {
-    if (!EnsureReferences()) return;
+    if (!EnsureReferences()) return false;
 
     TArray<FGameplayTag> invalidTags = {Tags::Status::ActionBlocked::Move, Tags::Status::MovementLocked};
-    if (iCombatant->HasAnyTags(invalidTags)) return;
+    if (iCombatant->HasAnyTags(invalidTags)) return false;
 
     // Unlike jump, moving may not cancel the current action. EX: Can maybe move while shooting a gun (Moving doesn't make the character stop shooting)
     // This tag allows move canceling the current action
@@ -179,11 +176,15 @@ void ULocomotionComponent::Move(const FVector2D& Move)
 
     ownerChar->AddMovementInput(right,   Move.X); // Move in the direction that's currently to the character's right, with strength "Move.X"
     ownerChar->AddMovementInput(forward, Move.Y); // Move in the direction that's currently to the character's forward, with strength "Move.Y"
+    return true;
 }
 
 void ULocomotionComponent::MoveToActorAI(AActor* Actor, const float AcceptanceRadius, const bool bStopOnOverlap, const bool bUsePathfinding, const bool bCanStrafe, const bool bAllowPartialPath)
 {   
-    if (!EnsureReferences() || !enemyController || !Actor) return;
+    if (!EnsureReferences() || !Actor) return;
+
+    AAIController* aiController = Cast<AAIController>(ownerChar->GetController());
+    if (!aiController) return;
 
     TArray<FGameplayTag> invalidTags = {Tags::Status::ActionBlocked::Move, Tags::Status::MovementLocked};
     if (iCombatant->HasAnyTags(invalidTags)) return;
@@ -196,15 +197,18 @@ void ULocomotionComponent::MoveToActorAI(AActor* Actor, const float AcceptanceRa
         else ownerChar->StopAnimMontage();
     }
 
-	enemyController->MoveToActor(Actor, AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bCanStrafe, nullptr, bAllowPartialPath);
+	aiController->MoveToActor(Actor, AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bCanStrafe, nullptr, bAllowPartialPath);
 }
 
 void ULocomotionComponent::MoveToLocationAI(const FVector Loc, const float AcceptanceRadius, const bool bStopOnOverlap, const bool bUsePathfinding, const bool bProjectDestinationToNavigation, const bool bCanStrafe, const bool bAllowPartialPath)
 {   
-    if (!EnsureReferences() || !enemyController) return;
+    if (!EnsureReferences()) return;
 
     TArray<FGameplayTag> invalidTags = {Tags::Status::ActionBlocked::Move, Tags::Status::MovementLocked};
     if (iCombatant->HasAnyTags(invalidTags)) return;
+
+    AAIController* aiController = Cast<AAIController>(ownerChar->GetController());
+    if (!aiController) return;
 
     if (iCombatant->HasTag(Tags::Status::ActionCancelableBy::Move))
     {
@@ -214,19 +218,14 @@ void ULocomotionComponent::MoveToLocationAI(const FVector Loc, const float Accep
         else ownerChar->StopAnimMontage();
     }
 
-	enemyController->MoveToLocation(Loc, AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bProjectDestinationToNavigation, bCanStrafe, nullptr, bAllowPartialPath);
+	aiController->MoveToLocation(Loc, AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bProjectDestinationToNavigation, bCanStrafe, nullptr, bAllowPartialPath);
 }
 
-void ULocomotionComponent::JumpStart(bool bBuffer)
+bool ULocomotionComponent::JumpStart()
 {
-    if (!EnsureReferences() || (ownerChar->JumpCurrentCount >= ownerChar->JumpMaxCount)) return;
+    if (!EnsureReferences() || (ownerChar->JumpCurrentCount >= ownerChar->JumpMaxCount)) return false;
 
-    if (!stateMachineComp->ChangeActionState(stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Jump), false))
-    {
-        if (inputComp && !bBuffer) inputComp->SetActionBuffer(Tags::PlayerAction::JumpStart); // Only set a new buffer if this function isn't being called by a buffer
-        return;
-    }
-    else if (inputComp) inputComp->ClearActionBuffer();
+    if (!stateMachineComp->ChangeActionState(stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Jump), false)) return false;
     
     // Jumping always stop any montages being played
     if (animInst) animInst->Montage_Stop(0.25f);
@@ -242,13 +241,14 @@ void ULocomotionComponent::JumpStart(bool bBuffer)
         if (bDebug && GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Blue, TEXT("Coyote Jumping"));
         --ownerChar->JumpCurrentCount;
     }
+    return true;
 }
 
 void ULocomotionComponent::JumpStop() { if (EnsureReferences()) ownerChar->StopJumping(); }
 
-void ULocomotionComponent::LaunchCharacterHNS(FVector Velocity, bool OverrideXY, bool OverrideZ, AActor* Actor)
+void ULocomotionComponent::LaunchChar(FVector Velocity, bool OverrideXY, bool OverrideZ, AActor* Actor)
 {
-    if (Velocity == FVector::ZeroVector || !EnsureReferences() || iCombatant->HasTag(Tags::Status::MovementLocked)) return;
+    if (Velocity.IsNearlyZero() || !EnsureReferences() || iCombatant->HasTag(Tags::Status::MovementLocked)) return;
 
 	if (IsValid(Actor)) //If actor is valid, get buffered with respect to them
 	{
