@@ -63,6 +63,12 @@ bool UCharacterState::HasTag(FGameplayTag Tag, bool bExact) const { return iComb
 bool UCharacterState::HasAnyTags(TArray<FGameplayTag> Tags, bool bExact) const { return iCombatant && iCombatant->HasAnyTags(Tags, bExact); }
 
 /*--------------------------------- UMovementState ---------------------------------*/
+void UMovementState::EnterState_Implementation()
+{
+    Super::EnterState_Implementation();
+    if (locoComp) locoComp->RefreshMovementStats();
+}
+
 FGameplayTag UMovementState::ResolvePlayerInput_Implementation(EPlayerInput PlayerInput, const FVector2D& LookVector, const FVector2D& MoveVector)
 {
     switch (PlayerInput)

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Animation/AnimNotifies/AnimNotifyState.h"
+#include "../../Structs/MovementModifiers/FMoveModifierFloat.h"
 #include "AirFloat.generated.h"
 
 /**
@@ -14,7 +15,7 @@ class HACK_N_SLASH_API UAirFloat : public UAnimNotifyState
 
 protected:
 	UPROPERTY(EditAnywhere, Category = "Air Float")
-	float gravity = 0.2f;
+	FMoveModifierFloat gravityModifier;
 
 	UPROPERTY(EditAnywhere, Category = "Air Float")
 	float minFallSpeed = -100.0f;

@@ -22,9 +22,12 @@ void UAirFloat::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
     UCharacterMovementComponent* charMoveComp = ownerChar->GetCharacterMovement();
     if (!charMoveComp) return;
 
+    ULocomotionComponent* locoComp = ownerChar->FindComponentByClass<ULocomotionComponent>();
+    if (!locoComp) return;
+
     if (ownerChar->IsJumpProvidingForce()) ownerChar->StopJumping();
 
-    charMoveComp->GravityScale = gravity;
+    locoComp->AddModifierGravity(gravityModifier); // Add the gravity modifier
 
     // An aerial attack cancels upward momentum and limits downward momentum
     if (charMoveComp->Velocity.Z < minFallSpeed) charMoveComp->Velocity.Z = minFallSpeed;
@@ -35,9 +38,9 @@ void UAirFloat::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* A
 {
     if (!MeshComp) return;
 
-    ACharacter* ownerChar = MeshComp->GetOwner<ACharacter>();
-    if (!ownerChar) return;
+    AActor* owner = MeshComp->GetOwner();
+    if (!owner) return;
 
-    ULocomotionComponent* locoComp = ownerChar->FindComponentByClass<ULocomotionComponent>();
-    if (locoComp) locoComp->RefreshMovementStats();
+    ULocomotionComponent* locoComp = owner->FindComponentByClass<ULocomotionComponent>();
+    if (locoComp) locoComp->RemoveModifierGravity(gravityModifier);
 }

@@ -79,6 +79,10 @@ class HACK_N_SLASH_API UMovementState : public UCharacterState
     GENERATED_BODY()
 
 public:
+
+    /* ---------------- Lifecycle ---------------- */
+    virtual void EnterState_Implementation() override;
+    
     // Player only: Input Management
     // The movement layer decides what player input actually means
     // EX: Grounded | West Face Button Started = Light Attack

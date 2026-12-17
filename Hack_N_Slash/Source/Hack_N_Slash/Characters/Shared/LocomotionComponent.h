@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "AsyncRootMovement.h"
+#include "../../Structs/MovementModifiers/FMoveModifierFloat.h"
 #include "GameFramework/RootMotionSource.h"
 #include "LocomotionComponent.generated.h"
 
@@ -48,6 +49,9 @@ protected:
 
     UPROPERTY(EditAnywhere, Category = "Locomotion|General", meta = (ClampMin = "0.0"))
     float gravity = 1.5f;
+
+    UPROPERTY(VisibleAnywhere, Category = "Locomotion|General")
+    TArray<FMoveModifierFloat> gravityModifiers;
 
     UPROPERTY(EditAnywhere, Category = "Locomotion|General", meta = (ClampMin = "0.0"))
     float maxAcceleration = 6000.0f;
@@ -120,6 +124,20 @@ public:
     bool IsCoyoteJump();
 
     /* ---------------- Movement Tuning ---------------- */
+    UFUNCTION(BlueprintCallable, Category = "Locomotion")
+    void AddModifierGravity(const FMoveModifierFloat& Modifier)
+    {
+        gravityModifiers.Add(Modifier);
+        RefreshMovementStats();
+    }
+
+    UFUNCTION(BlueprintCallable, Category = "Locomotion")
+    void RemoveModifierGravity(const FMoveModifierFloat& Modifier)
+    {
+        gravityModifiers.Remove(Modifier);
+        RefreshMovementStats();
+    }
+    
     UFUNCTION(BlueprintCallable, Category = "Locomotion")
     void RefreshMovementStats();
     

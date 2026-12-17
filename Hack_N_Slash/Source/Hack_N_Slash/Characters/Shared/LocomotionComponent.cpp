@@ -64,7 +64,19 @@ void ULocomotionComponent::RefreshMovementStats()
 {
     if (!EnsureReferences()) return;
 
+    int32 highestPriority = -1;
+
     moveComp->GravityScale = gravity;
+    for (const FMoveModifierFloat& modifier : gravityModifiers)
+    {
+        if (modifier.priority > highestPriority)
+        {
+            highestPriority = modifier.priority;
+            moveComp->GravityScale = modifier.value;
+        }
+    }
+    highestPriority = -1;
+
     moveComp->MaxAcceleration = maxAcceleration;
     moveComp->BrakingFrictionFactor = brakingFrictionFactor;
     moveComp->BrakingFriction = brakingFriction;
@@ -152,13 +164,12 @@ bool ULocomotionComponent::Move(const FVector2D& Move)
     if (iCombatant->HasAnyTags(invalidTags)) return false;
 
     // Unlike jump, moving may not cancel the current action. EX: Can maybe move while shooting a gun (Moving doesn't make the character stop shooting)
-    // This tag allows move canceling the current action
     if (iCombatant->HasTag(Tags::Status::ActionCancelableBy::Move))
     {
         if (!iCombatant->HasTag(Tags::StateMachine::Action::None) && stateMachineComp) stateMachineComp->ClearActionState();
 
         // Stop any animations that may be playing
-        // EX: Attack --> This tag gets added moving is allowed (like during recovery frames) --> Moving blends out of recovery frames into moving animation
+        // EX: Attack --> This tag gets added when moving is allowed (like during recovery frames) --> Moving blends out of recovery frames into moving animation
         // Without this the character would still be in the recovery portion of the animation while moving 
         if (animInst) animInst->Montage_Stop(0.25f);
         else ownerChar->StopAnimMontage();
