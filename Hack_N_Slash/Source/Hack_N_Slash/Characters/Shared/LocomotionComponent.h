@@ -47,6 +47,7 @@ protected:
     float lastGroundedTime = -1000.0f; // Safe default far in past
 
 
+
     UPROPERTY(EditAnywhere, Category = "Locomotion|General", meta = (ClampMin = "0.0"))
     float gravity = 1.5f;
 
@@ -65,21 +66,29 @@ protected:
     UPROPERTY(EditAnywhere, Category = "Locomotion|General")
     bool bUseSeparateBrakingFriction = true;
 
-    
 
-    UPROPERTY(EditAnywhere, Category = "Locomotion|Ground", meta = (ClampMin = "0.0"))
-    float groundMaxSpeed = 800.0f;
 
-    UPROPERTY(EditAnywhere, Category = "Locomotion|Ground", meta = (ClampMin = "0.0"))
+    UPROPERTY(VisibleAnywhere, Category = "Locomotion|Walking & Falling")
+    TArray<FMoveModifierFloat> walkFallSpeedMaxModifiers;
+
+
+
+    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking", meta = (ClampMin = "0.0"))
+    float walkSpeedMax = 800.0f;
+
+    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking", meta = (ClampMin = "0.0"))
     float groundFriction = 10.0f;
  
-    UPROPERTY(EditAnywhere, Category = "Locomotion|Ground", meta = (ClampMin = "0.0"))
-    float groundBrakingDecelleration = 5200.0f;
+    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking", meta = (ClampMin = "0.0"))
+    float walkingBrakingDeceleration = 5200.0f;
 
-    UPROPERTY(EditAnywhere, Category = "Locomotion|Ground")
-    FRotator groundRotationRate = FRotator(0.f, 720.0f, 0.0f);
+    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking")
+    FRotator walkingRotationRate = FRotator(0.f, 720.0f, 0.0f);
 
 
+
+    UPROPERTY(EditAnywhere, Category = "Locomotion|Falling", meta = (ClampMin = "0.0"))
+    float fallSpeedMax = 800.0f;
 
     UPROPERTY(EditAnywhere, Category = "Locomotion|Falling", meta = (ClampMin = "0.0"))
     float fallingAirControl = 0.28;
@@ -91,7 +100,7 @@ protected:
     float fallingAirControlBoostVeloctiyThreshold = 1.15f;
 
     UPROPERTY(EditAnywhere, Category = "Locomotion|Falling", meta = (ClampMin = "0.0"))
-    float fallingBrakingDecelleration = 320.0f;
+    float fallingBrakingDeceleration = 320.0f;
 
     UPROPERTY(EditAnywhere, Category = "Locomotion|Falling", meta = (ClampMin = "0.0"))
     float fallingLateralFriction = 0.22f;
@@ -102,7 +111,7 @@ protected:
 
 
     UPROPERTY(EditAnywhere, Category = "Locomotion|Flying", meta = (ClampMin = "0.0"))
-    float flyingBrakingDecelleration = 320.0f;
+    float flyingBrakingDeceleration = 320.0f;
 
     UPROPERTY(EditAnywhere, Category = "Locomotion|Flying")
     FRotator flyingRotationRate = FRotator(0.f, 720.0f, 0.0f);
@@ -139,17 +148,24 @@ public:
     }
     
     UFUNCTION(BlueprintCallable, Category = "Locomotion")
+    void AddModifierWalkFallSpeedMax(const FMoveModifierFloat& Modifier)
+    {
+        walkFallSpeedMaxModifiers.Add(Modifier);
+        RefreshMovementStats();
+    }
+
+    UFUNCTION(BlueprintCallable, Category = "Locomotion")
+    void RemoveModifierWalkFallSpeedMax(const FMoveModifierFloat& Modifier)
+    {
+        walkFallSpeedMaxModifiers.Remove(Modifier);
+        RefreshMovementStats();
+    }
+
+    UFUNCTION(BlueprintCallable, Category = "Locomotion")
     void RefreshMovementStats();
     
     /* ---------------- Movement Actions ------------------------------*/
     bool Move(const FVector2D& Move); // Uses the "AddMovementInput" function
-
-    UFUNCTION(BlueprintCallable, Category = "Locomotion", meta = (ToolTip = "Uses the 'MoveToActor' function from the AIController class"))
-    void MoveToActorAI(AActor* Actor, const float AcceptanceRadius = 50.0f, const bool bStopOnOverlap = true, const bool bUsePathfinding = true, const bool bCanStrafe = false, const bool bAllowPartialPath = true);
-
-    UFUNCTION(BlueprintCallable, Category = "Locomotion", meta = (ToolTip = "Uses the 'MoveToLocation' function from the AIController class"))
-    void MoveToLocationAI(const FVector Loc, const float AcceptanceRadius = 50.0f, const bool bStopOnOverlap = false, const bool bUsePathfinding = true, const bool bProjectDestinationToNavigation = true, const bool bCanStrafe = true, const bool bAllowPartialPath = true);
-
     bool JumpStart(); // Uses Unreal's "Jump" funciton
     void JumpStop(); // Uses Unreal's "StopJumping" funciton
     void LaunchChar(FVector Velocity, bool OverrideXY = true, bool OverrideZ = true, AActor* Actor = nullptr); // Uses unreal's "LaunchCharacter" function

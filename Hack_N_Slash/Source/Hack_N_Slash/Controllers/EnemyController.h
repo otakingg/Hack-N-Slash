@@ -58,12 +58,18 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Enemy")
 	bool IsActorSeen(AActor* Actor);
 	
-	// Run an EQS query template (Pawn is used as querier). Broadcasts OnEQSQueryFinished when done
-	UFUNCTION(BlueprintCallable, Category = "Enemy")
-    void RunEQSQueryHNS(UEnvQuery* QueryTemplate, TMap<FName, float> QueryParams, EEnvQueryRunMode::Type RunMode = EEnvQueryRunMode::SingleResult);
+    UFUNCTION(BlueprintCallable, Category = "Enemy", meta = (ToolTip = "Uses the 'MoveToActor' function from the AIController class"))
+    void MoveToActorAI(AActor* Actor, const float AcceptanceRadius = 50.0f, const bool bStopOnOverlap = true, const bool bUsePathfinding = true, const bool bCanStrafe = false, const bool bAllowPartialPath = true);
+
+    UFUNCTION(BlueprintCallable, Category = "Enemy", meta = (ToolTip = "Uses the 'MoveToLocation' function from the AIController class"))
+    void MoveToLocationAI(const FVector Loc, const float AcceptanceRadius = 50.0f, const bool bStopOnOverlap = false, const bool bUsePathfinding = true, const bool bProjectDestinationToNavigation = true, const bool bCanStrafe = true, const bool bAllowPartialPath = true);
 
 	// Override "On Move Completed"
 	virtual void OnMoveCompleted(FAIRequestID RequestID, const FPathFollowingResult& Result) override;
+
+	// Run an EQS query template (Pawn is used as querier). Broadcasts OnEQSQueryFinished when done
+	UFUNCTION(BlueprintCallable, Category = "Enemy")
+    void RunEQSQueryHNS(UEnvQuery* QueryTemplate, TMap<FName, float> QueryParams, EEnvQueryRunMode::Type RunMode = EEnvQueryRunMode::SingleResult);
 
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
 	void SetFocusHNS(AActor* Target);

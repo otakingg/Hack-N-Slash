@@ -89,6 +89,29 @@ void AEnemyController::SenseUpdated(AActor* SensedActor, FAIStimulus Stimulus)
     }
 }
 
+void AEnemyController::MoveToActorAI(AActor* Actor, const float AcceptanceRadius, const bool bStopOnOverlap, const bool bUsePathfinding, const bool bCanStrafe, const bool bAllowPartialPath)
+{
+    MoveToActor(Actor, AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bCanStrafe, nullptr, bAllowPartialPath);
+}
+
+void AEnemyController::MoveToLocationAI(const FVector Loc, const float AcceptanceRadius, const bool bStopOnOverlap, const bool bUsePathfinding, const bool bProjectDestinationToNavigation, const bool bCanStrafe, const bool bAllowPartialPath)
+{
+    MoveToLocation(Loc, AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bProjectDestinationToNavigation, bCanStrafe, nullptr, bAllowPartialPath);
+}
+
+void AEnemyController::OnMoveCompleted(FAIRequestID RequestID, const FPathFollowingResult& Result)
+{
+    Super::OnMoveCompleted(RequestID, Result);
+
+    const bool bSuccess = Result.IsSuccess();
+    if (bDebug)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Move completed with result: %s"), bSuccess ? TEXT("Success") : TEXT("Failure"));
+        if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Blue, FString::Printf(TEXT("Move completed with result: %s"), bSuccess ? TEXT("Success") : TEXT("Failure")));
+    }
+    OnMoveCompletedDel.Broadcast(RequestID, Result.Code);
+}
+
 void AEnemyController::RunEQSQueryHNS(UEnvQuery* QueryTemplate, TMap<FName, float> QueryParams, EEnvQueryRunMode::Type RunMode)
 {
     if (!QueryTemplate) return;
@@ -125,19 +148,6 @@ void AEnemyController::OnEQSQueryFinished(TSharedPtr<FEnvQueryResult> Result)
         else UE_LOG(LogTemp, Warning, TEXT("EQS query valid, but failed"));
     }
     OnEQSQueryFinishedDel.Broadcast(*Result);
-}
-
-void AEnemyController::OnMoveCompleted(FAIRequestID RequestID, const FPathFollowingResult& Result)
-{
-    Super::OnMoveCompleted(RequestID, Result);
-
-    const bool bSuccess = Result.IsSuccess();
-    if (bDebug)
-    {
-        UE_LOG(LogTemp, Warning, TEXT("Move completed with result: %s"), bSuccess ? TEXT("Success") : TEXT("Failure"));
-        if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Blue, FString::Printf(TEXT("Move completed with result: %s"), bSuccess ? TEXT("Success") : TEXT("Failure")));
-    }
-    OnMoveCompletedDel.Broadcast(RequestID, Result.Code);
 }
 
 void AEnemyController::SetFocusHNS(AActor* Target)

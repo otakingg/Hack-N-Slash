@@ -1,5 +1,4 @@
 #include "LocomotionComponent.h"
-#include "AIController.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -95,17 +94,20 @@ void ULocomotionComponent::RefreshMovementStats()
         moveComp->AirControlBoostVelocityThreshold = fallingAirControlBoostVeloctiyThreshold;
 
         // Braking behavior
-        moveComp->BrakingDecelerationFalling = fallingBrakingDecelleration;
+        moveComp->BrakingDecelerationFalling = fallingBrakingDeceleration;
 
         // Friction
         moveComp->FallingLateralFriction = fallingLateralFriction;
 
         // Rotation
         moveComp->RotationRate = fallingRotationRate;
+
+        // Speed
+        moveComp->MaxWalkSpeed = fallSpeedMax;
     }
     else if (iCombatant->HasTag(Tags::StateMachine::Movement::Fly, true))
     {
-        moveComp->BrakingDecelerationFlying = flyingBrakingDecelleration;
+        moveComp->BrakingDecelerationFlying = flyingBrakingDeceleration;
         moveComp->RotationRate = flyingRotationRate;
     }
     else if (iCombatant->HasTag(Tags::StateMachine::Movement::Grind, true))
@@ -114,15 +116,25 @@ void ULocomotionComponent::RefreshMovementStats()
     }
     else if (iCombatant->HasTag(Tags::StateMachine::Movement::Walk, true))
     {
-        moveComp->MaxWalkSpeed = groundMaxSpeed;
-        moveComp->BrakingDecelerationWalking = groundBrakingDecelleration;
+        moveComp->MaxWalkSpeed = walkSpeedMax;
+        moveComp->BrakingDecelerationWalking = walkingBrakingDeceleration;
         moveComp->GroundFriction = groundFriction;
-        moveComp->RotationRate = groundRotationRate;
+        moveComp->RotationRate = walkingRotationRate;
     }
     else if (iCombatant->HasTag(Tags::StateMachine::Movement::WallRun, true))
     {
         /* code */
     }
+
+    for (const FMoveModifierFloat& modifier : walkFallSpeedMaxModifiers)
+    {
+        if (modifier.priority > highestPriority)
+        {
+            highestPriority = modifier.priority;
+            moveComp->MaxWalkSpeed = modifier.value;
+        }
+    }
+    highestPriority = -1;
 }
 
 /* ---------------- Coyote Time ----------------*/
@@ -188,48 +200,6 @@ bool ULocomotionComponent::Move(const FVector2D& Move)
     ownerChar->AddMovementInput(right,   Move.X); // Move in the direction that's currently to the character's right, with strength "Move.X"
     ownerChar->AddMovementInput(forward, Move.Y); // Move in the direction that's currently to the character's forward, with strength "Move.Y"
     return true;
-}
-
-void ULocomotionComponent::MoveToActorAI(AActor* Actor, const float AcceptanceRadius, const bool bStopOnOverlap, const bool bUsePathfinding, const bool bCanStrafe, const bool bAllowPartialPath)
-{   
-    if (!EnsureReferences() || !Actor) return;
-
-    AAIController* aiController = Cast<AAIController>(ownerChar->GetController());
-    if (!aiController) return;
-
-    TArray<FGameplayTag> invalidTags = {Tags::Status::ActionBlocked::Move, Tags::Status::MovementLocked};
-    if (iCombatant->HasAnyTags(invalidTags)) return;
-
-    if (iCombatant->HasTag(Tags::Status::ActionCancelableBy::Move))
-    {
-        if (!iCombatant->HasTag(Tags::StateMachine::Action::None) && stateMachineComp) stateMachineComp->ClearActionState();
-
-        if (animInst) animInst->Montage_Stop(0.25f);
-        else ownerChar->StopAnimMontage();
-    }
-
-	aiController->MoveToActor(Actor, AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bCanStrafe, nullptr, bAllowPartialPath);
-}
-
-void ULocomotionComponent::MoveToLocationAI(const FVector Loc, const float AcceptanceRadius, const bool bStopOnOverlap, const bool bUsePathfinding, const bool bProjectDestinationToNavigation, const bool bCanStrafe, const bool bAllowPartialPath)
-{   
-    if (!EnsureReferences()) return;
-
-    TArray<FGameplayTag> invalidTags = {Tags::Status::ActionBlocked::Move, Tags::Status::MovementLocked};
-    if (iCombatant->HasAnyTags(invalidTags)) return;
-
-    AAIController* aiController = Cast<AAIController>(ownerChar->GetController());
-    if (!aiController) return;
-
-    if (iCombatant->HasTag(Tags::Status::ActionCancelableBy::Move))
-    {
-        if (!iCombatant->HasTag(Tags::StateMachine::Action::None) && stateMachineComp) stateMachineComp->ClearActionState();
-
-        if (animInst) animInst->Montage_Stop(0.25f);
-        else ownerChar->StopAnimMontage();
-    }
-
-	aiController->MoveToLocation(Loc, AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bProjectDestinationToNavigation, bCanStrafe, nullptr, bAllowPartialPath);
 }
 
 bool ULocomotionComponent::JumpStart()
