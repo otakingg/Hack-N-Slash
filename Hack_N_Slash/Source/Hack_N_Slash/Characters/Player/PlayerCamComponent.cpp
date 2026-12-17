@@ -71,11 +71,7 @@ void UPlayerCamComponent::UpdateLockOnCam(float DeltaTime)
 	if (!playerTargettingComp) return;
 
 	AActor* target = playerTargettingComp->GetCurrentTarget();
-	if (!target)
-	{
-		playerTargettingComp->LockOff();
-		return;
-	}
+	if (!target) return;
 
 	const bool bGrounded = IsGrounded();
 
@@ -141,7 +137,7 @@ void UPlayerCamComponent::AddLookMouseInput(const FVector2D& Look)
 void UPlayerCamComponent::AddLookStickInput(const FVector2D& Look)
 {
 	if (!EnsureReferences()) return;
-	else if (playerTargettingComp && playerTargettingComp->GetLockedOn()) playerTargettingComp->LockOnBasedOnYaw(Look.X);
+	else if (playerTargettingComp && playerTargettingComp->GetLockedOn()) playerTargettingComp->HardTargetStart(Look.X);
 	else
 	{
 		UWorld* world = ownerChar->GetWorld();

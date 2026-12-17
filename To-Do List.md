@@ -4,8 +4,6 @@ ____________
 Bugs
 * Combat: Targeting Comp: Keyboard target switching works even when locked-off
 * Combat: Trace Comp: Occaisionally the current hit data gets cleared unintentioanlly
-* Notify State
-    * Air Float: Timing cinflicts cause previous modifications by this state not to stick
 
 Overhaul
 * ULocomotionComponent

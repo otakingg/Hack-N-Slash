@@ -64,9 +64,9 @@ public:
 	// Targeting Radius is the maximum radius to check for enemies
 	// Targetting Height Ceiling is the maximum abosulte height difference between this actor and the enemy for the enemy to be selectable
 	void SoftTarget(ETargetingStyle TargetingStyle, const FVector2D& Move, float TargettingRadius = 1000.0f, float TargetHeightCeiling = 150.0f);
-	void ToggleLockOn(); // If locked-on, lock-off and vice versa
-	void LockOff();
-	bool LockOnBasedOnYaw(float Yaw); // Lock-on, or switch lock-on target to the left/right depending on the "Yaw" value
+	void ToggleHardTarget(); // If locked-on, lock-off and vice versa
+	bool HardTargetStart(float Yaw); // Lock-on, or switch lock-on target to the left/right depending on the "Yaw" value
+	void HardTargetStop();
 	TArray<AActor*> GetEnemiesInRadius(float Radius); // Get all enemies within given radius
 	double GetCameraToTargetAlignment(FVector StartLoc, FVector EndLoc) const; // How much is the camera pointing toward the target?
 	double GetDirToTargetAlignment2D(AActor* Target, FVector2D Dir) const; // How much is the direction pointing toward the target?

@@ -28,14 +28,14 @@ void UPlayerTargettingComponent::TickComponent(float DeltaTime, ELevelTick TickT
 
 	if (!currentTarget) // Can happen. EX: An enemy is destroyed while locked onto them
 	{
-		LockOff(); // Lock off
-		ToggleLockOn(); // Attempt to find a different lock on target
+		HardTargetStop(); // Lock off
+		ToggleHardTarget(); // Attempt to find a different lock on target
 		if (!currentTarget) return; // Leave if no target was found
 	}
 
 	// Can't lock on to target if they're out of range
 	double distance = FVector::Distance(ownerChar->GetActorLocation(), currentTarget->GetActorLocation());
-	if (distance > hardTargetRadius) LockOff();
+	if (distance > hardTargetRadius) HardTargetStop();
 }
 
 bool UPlayerTargettingComponent::EnsureReferences()
@@ -125,7 +125,7 @@ void UPlayerTargettingComponent::SoftTarget(ETargetingStyle TargetingStyle, cons
 			{
 				double dProduct = 0.0f;
 				if (Move.IsNearlyZero()) dProduct = GetCameraToTargetAlignment(ownerLoc, targetLoc);
-				else dProduct = GetDirToTargetAlignment2D(target, Move);
+				else                     dProduct = GetDirToTargetAlignment2D(target, Move);
 				//if (bDebug && GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Blue, FString::Printf(TEXT("DotProd Target: %f"), dProduct));
 				
 				if (dProduct >= targetAlignmentTolerance && dProduct > bestDProduct)
@@ -188,53 +188,54 @@ void UPlayerTargettingComponent::SoftTarget(ETargetingStyle TargetingStyle, cons
 		{
 			ClearCurrentTarget();
 			currentTarget = bestTarget;
-			IEnemy::Execute_OnSoftLockOn(currentTarget);
+			IEnemy::Execute_OnSoftTargetStart(currentTarget);
 		}
 	}
 	else ClearCurrentTarget();
 }
 
-void UPlayerTargettingComponent::ToggleLockOn()
+void UPlayerTargettingComponent::ToggleHardTarget()
 {
-	if (bLockedOn) LockOff();
-	else if (LockOnBasedOnYaw(0.0f)) // Passing in "0" locks onto the the target in best alignment with the player camera
+	if (bLockedOn) HardTargetStop();
+	else if (HardTargetStart(0.0f)) // Passing in "0" locks onto the the target in best alignment with the player camera
 	{
-		//if (moveComp) moveComp->bOrientRotationToMovement = false;
 		bLockedOn = true;
 		SetComponentTickEnabled(true);
 	}
 }
 
-void UPlayerTargettingComponent::LockOff()
+bool UPlayerTargettingComponent::HardTargetStart(float Yaw)
+{
+	if (Yaw != 0 && !bLockedOn) return false; // If trying to switch lock on target and not locked-on to begin with, don't try it
+
+	TArray<AActor*> enemies = GetEnemiesInRadius(hardTargetRadius);
+	AActor* enemy = nullptr;
+	if (Yaw < 0.0f) enemy = FindBestTargetToLeft(enemies);       // Find target to left of current target
+	else if (Yaw > 0.0f) enemy = FindBestTargetToRight(enemies); // Find target to right of current target
+	else enemy = FindBestTarget(enemies);                        // Find 1st target
+
+	if (!enemy) return false;
+
+	if (currentTarget)
+	{
+		IEnemy::Execute_OnHardTargetStop(currentTarget);
+		IEnemy::Execute_OnSoftTargetStop(currentTarget);
+	}
+	currentTarget = enemy;
+	IEnemy::Execute_OnHardTargetStart(currentTarget);
+	return true;
+}
+
+void UPlayerTargettingComponent::HardTargetStop()
 {
 	SetComponentTickEnabled(false);
 	bLockedOn = false;
-	//if (moveComp) moveComp->bOrientRotationToMovement = true;
 	if (currentTarget)
 	{
-		IEnemy::Execute_OnLockOff(currentTarget);
-		IEnemy::Execute_OnSoftLockOff(currentTarget);
+		IEnemy::Execute_OnHardTargetStop(currentTarget);
+		IEnemy::Execute_OnSoftTargetStop(currentTarget);
 	}
 	currentTarget = nullptr;
-}
-
-bool UPlayerTargettingComponent::LockOnBasedOnYaw(float Yaw)
-{
-	TArray<AActor*> enemies = GetEnemiesInRadius(hardTargetRadius);
-	AActor* enemy = nullptr;
-	if (Yaw < 0.0f) enemy = FindBestTargetToLeft(enemies);
-	else if (Yaw > 0.0f) enemy = FindBestTargetToRight(enemies);
-	else enemy = FindBestTarget(enemies);
-
-	if (!enemy) return false;
-	if (currentTarget)
-	{
-		IEnemy::Execute_OnSoftLockOff(currentTarget);
-		IEnemy::Execute_OnLockOff(currentTarget);
-	}
-	currentTarget = enemy;
-	IEnemy::Execute_OnLockOn(currentTarget);
-	return true;
 }
 
 void UPlayerTargettingComponent::ClearCurrentTarget()
@@ -242,7 +243,7 @@ void UPlayerTargettingComponent::ClearCurrentTarget()
 	if (bLockedOn || !currentTarget) return;
 	
 	if (bDebug && GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Blue, TEXT("[PlayerTargettingComp] Clearing Current Target"));
-	IEnemy::Execute_OnSoftLockOff(currentTarget);
+	IEnemy::Execute_OnSoftTargetStop(currentTarget);
 	currentTarget = nullptr;
 }
 

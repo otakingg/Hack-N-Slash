@@ -100,7 +100,7 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 		else                       inputComp->SetActionBuffer(Action, Move);
 	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpRelease) && locoComp)                locoComp->JumpStop();
-	else if (Action.MatchesTagExact(Tags::PlayerAction::LockOnOffStart) && playerTargettingComp) playerTargettingComp->ToggleLockOn();
+	else if (Action.MatchesTagExact(Tags::PlayerAction::LockOnOffStart) && playerTargettingComp) playerTargettingComp->ToggleHardTarget();
 	else if (Action.MatchesTagExact(Tags::PlayerAction::LookMouse) && playerCamComp)             playerCamComp->AddLookMouseInput(Look);
 	else if (Action.MatchesTagExact(Tags::PlayerAction::LookStick) && playerCamComp)             playerCamComp->AddLookStickInput(Look);
 	else if (Action.MatchesTagExact(Tags::PlayerAction::Move))
@@ -133,11 +133,11 @@ void APlayer_Base::TryBufferedAction(const FGameplayTag Action, const FVector2D 
 	if (bSuccess) inputComp->ClearActionBuffer();
 }
 
-void APlayer_Base::SwitchTarget(float Yaw) { if (playerTargettingComp) playerTargettingComp->LockOnBasedOnYaw(Yaw); }
+void APlayer_Base::SwitchTarget(float Yaw) { if (playerTargettingComp) playerTargettingComp->HardTargetStart(Yaw); }
 
 void APlayer_Base::HandleActorDeath(AActor* Actor)
 {
-	if (playerTargettingComp && playerTargettingComp->GetCurrentTarget() == Actor) playerTargettingComp->LockOff();
+	if (playerTargettingComp && playerTargettingComp->GetCurrentTarget() == Actor) playerTargettingComp->HardTargetStop();
 }
 
 /************************************ Combatant Interface Functions *************************************/

@@ -21,14 +21,14 @@ class HACK_N_SLASH_API IEnemy
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy")
-	void OnLockOn();
+	void OnHardTargetStart();
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy")
-	void OnLockOff();
+	void OnHardTargetStop();
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy")
-	void OnSoftLockOn();
+	void OnSoftTargetStart();
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy")
-	void OnSoftLockOff();
+	void OnSoftTargetStop();
 };
