@@ -500,7 +500,12 @@ void UPlayerCombatComponent::EndDodge(UAsyncRootMovement* RootMovement)
 	currentDodgeMont = nullptr;
 	stateMachineComp->ClearActionState();
 	//if (iCmbtInst && iCmbtInst->HasTag(Tags::StateMachine::Action::Combat::Dodge)) stateMachineComp->ClearActionState();
+	SprintStart();
 }
+
+/* -------------------------- Sprint ----------------------------------------*/
+void UPlayerCombatComponent::SprintStart() { if (locoComp && inputComp && !inputComp->GetMoveInput().IsNearlyZero()) locoComp->AddModifierWalkFallSpeedMax(sprintWalkFallSpeedModifier); }
+void UPlayerCombatComponent::SprintStop() { if (locoComp) locoComp->RemoveModifierWalkFallSpeedMax(sprintWalkFallSpeedModifier); }
 
 /* -------------------------- Event Handling ----------------------------------------*/
 void UPlayerCombatComponent::NotifyHitResult(const FAtkHitData& HitData)

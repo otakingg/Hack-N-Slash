@@ -108,6 +108,7 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 		if (inputComp) inputComp->AddToMoveInputHistory(Move);
 		if (locoComp) locoComp->Move(Move);
 	}
+	else if (Action.MatchesTagExact(Tags::PlayerAction::MoveRelease) && combatComp)              combatComp->SprintStop();
 	else if (Action.MatchesTagExact(Tags::PlayerAction::RegenChakraHold) && combatComp)
 	{
 		if (combatComp->RegenChakraHold()) inputComp->ClearActionBuffer();

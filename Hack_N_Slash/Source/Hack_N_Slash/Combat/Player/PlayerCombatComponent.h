@@ -4,6 +4,7 @@
 #include "Components/ActorComponent.h"
 #include "../../Enums/EChakraNature.h"
 #include "../../Structs/FPlayerAtkData.h"
+#include "../../Structs/MovementModifiers/FMoveModifierFloat.h"
 #include "GameFramework/RootMotionSource.h"
 #include "PlayerCombatComponent.generated.h"
 
@@ -69,6 +70,9 @@ private:
 
 	/* -------------------- Dodge -----------------------*/
 	UFUNCTION() void EndDodge(UAsyncRootMovement* RootMotion); // Handles functionality for when the dodge ends
+
+	/* -------------------- Sprint -----------------------*/
+	void SprintStart();
 
 	/* -------------------- Event Handling -----------------------*/
 	UFUNCTION() void HandleLanded(const FHitResult& Hit); // Handles functionality for when the player lands on the gorund
@@ -192,6 +196,11 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Combat|Dodge", meta = (EditCondition = "VelocityOnFinishMode == ERootMotionFinishVelocityMode::ClampVelocity", EditConditionHides, ClampMin = 0, ToolTip = "Clamp value to use after movement finishes in Clamp mode. Ignored otherwise"))
     float clampVelocityOnFinish = 0.0f;
 
+
+
+	UPROPERTY(EditDefaultsOnly, Category = "Combat|Sprint")
+	FMoveModifierFloat sprintWalkFallSpeedModifier;
+
 	virtual void BeginPlay() override;
 	//virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -271,4 +280,7 @@ public:
 	bool Dodge(const FVector2D& Move = FVector2D::ZeroVector);
 	bool RegenChakraHold();
 	void RegenChakraStop();
+
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void SprintStop(); // Call this during all action state's "Exit State" function except "Jump". Jump is exempt so the player can keep their speed when jumping
 };

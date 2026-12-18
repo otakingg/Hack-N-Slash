@@ -143,8 +143,7 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Locomotion")
     void RemoveModifierGravity(const FMoveModifierFloat& Modifier)
     {
-        gravityModifiers.Remove(Modifier);
-        RefreshMovementStats();
+        if (gravityModifiers.Remove(Modifier) > 0) RefreshMovementStats();
     }
     
     UFUNCTION(BlueprintCallable, Category = "Locomotion")
@@ -157,8 +156,7 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Locomotion")
     void RemoveModifierWalkFallSpeedMax(const FMoveModifierFloat& Modifier)
     {
-        walkFallSpeedMaxModifiers.Remove(Modifier);
-        RefreshMovementStats();
+        if (walkFallSpeedMaxModifiers.Remove(Modifier) > 0) RefreshMovementStats();
     }
 
     UFUNCTION(BlueprintCallable, Category = "Locomotion")

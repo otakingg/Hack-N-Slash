@@ -130,6 +130,9 @@ FGameplayTag UMovementState::ResolvePlayerInput_Implementation(EPlayerInput Play
     case EPlayerInput::MoveTrigger:
         return Tags::PlayerAction::Move;
 
+    case EPlayerInput::MoveComplete:
+        return Tags::PlayerAction::MoveRelease;
+
     case EPlayerInput::RegenChakraTrigger:
         return Tags::PlayerAction::RegenChakraHold;
     

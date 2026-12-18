@@ -83,6 +83,14 @@ void UPlayerInputComponent::HandlePlayerInput(EPlayerInput PlayerInput, const FV
 			else if (UWorld* world = GetWorld()) heldTimeAtkNinjutsu = world->GetTimeSeconds() - startTimeAtkNinjutsu;
 			break;
 
+		case EPlayerInput::MoveTrigger:
+			moveInput = MoveVector;
+			break;
+
+		case EPlayerInput::MoveComplete:
+			moveInput = MoveVector;
+			break;
+
 		case EPlayerInput::SwitchTargetLeftStart:
 			player->SwitchTarget(-1.0f);
 			return;

@@ -48,6 +48,9 @@ protected:
 	ICombatant* iCombatant = nullptr;
 	FTimerHandle TH_Buffer;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Input")
+	FVector2D moveInput = FVector2D::ZeroVector;
+
 	UPROPERTY(EditAnywhere, Category = "Input|Buffer", meta = (ToolTip = "How often the system attempts buffered inputs"))
 	float bufferInterval = 0.01f;
 
@@ -99,6 +102,8 @@ protected:
 
 public:
 	UPlayerInputComponent();
+
+	FVector2D GetMoveInput() const { return moveInput; }
 
 	/* --------------- Input Timing ---------------------------*/
 	float GetHeldTimeAtkHeavy() const { return heldTimeAtkHeavy; }

@@ -94,6 +94,7 @@ namespace Tags
 		extern FGameplayTag LookMouse;
 		extern FGameplayTag LookStick;
 		extern FGameplayTag Move;
+		extern FGameplayTag MoveRelease;
 		extern FGameplayTag RegenChakraHold;
 		extern FGameplayTag RegenChakraRelease;
 		//extern FGameplayTag WallJump;

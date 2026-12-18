@@ -87,6 +87,7 @@ namespace Tags
 		FGameplayTag LookMouse                     = FGameplayTag::RequestGameplayTag("PlayerAction.Look.Mouse");
 		FGameplayTag LookStick                     = FGameplayTag::RequestGameplayTag("PlayerAction.Look.Stick");
 		FGameplayTag Move                          = FGameplayTag::RequestGameplayTag("PlayerAction.Move");
+		FGameplayTag MoveRelease                   = FGameplayTag::RequestGameplayTag("PlayerAction.Move.Release");
 		FGameplayTag RegenChakraHold               = FGameplayTag::RequestGameplayTag("PlayerAction.RegenChakra.Hold");
 		FGameplayTag RegenChakraRelease            = FGameplayTag::RequestGameplayTag("PlayerAction.RegenChakra.Release");
 		//FGameplayTag WallJump                    = FGameplayTag::RequestGameplayTag("PlayerAction.Wall.Jump");  
