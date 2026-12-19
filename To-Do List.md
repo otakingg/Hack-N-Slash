@@ -36,7 +36,6 @@ Locomotion
 * Grinding
 * Move To Actor AI
     * Create functionality for projecting the target's location to the AI's navigation path. This prevents movement abortion when the target leaves the ground
-* Sprint
 * Wall Jump
 * Wall Run
 

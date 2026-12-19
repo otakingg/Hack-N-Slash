@@ -70,15 +70,22 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 {
 	// NOTE: Don't buffer hold actions, as they don't really make sense to buffer since the player will continuously hold the action
 
-	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)
+	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp && stateMachineComp)
 	{
-		bool bCanSetBuffer = false;
-		if (combatComp->Attack(Action, Move, bCanSetBuffer))
+		FPlayerAtkData* atkData = combatComp->GetPotentialAtkData(Action, Move); // 1) Try to get potential attack data
+		if (!atkData || !atkData->montage) return; // Leave if there's none
+
+		UActionState* attackState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Attack);
+		if (stateMachineComp->ChangeActionState(attackState, false)) // 2) Try to enter attack state
 		{
-			inputComp->ClearActionBuffer();
-			inputComp->ResetInputTimingsAtk();
+			if (combatComp->Attack(atkData, Move)) // 3) Try to attack
+			{
+				inputComp->ClearActionBuffer();
+				inputComp->ResetInputTimingsAtk();
+			}
+			else stateMachineComp->ClearActionState(); // If attack wasn't successful, clear the action state
 		}
-		else if (bCanSetBuffer && Action != Tags::PlayerAction::AttackHeavyHold && Action != Tags::PlayerAction::AttackLightHold && Action != Tags::PlayerAction::AttackNinjutsuHold) inputComp->SetActionBuffer(Action, Move);
+		else if (Action != Tags::PlayerAction::AttackHeavyHold && Action != Tags::PlayerAction::AttackLightHold && Action != Tags::PlayerAction::AttackNinjutsuHold) inputComp->SetActionBuffer(Action, Move);
 	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockStart) && combatComp)
 	{
@@ -118,15 +125,21 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 
 void APlayer_Base::TryBufferedAction(const FGameplayTag Action, const FVector2D Move)
 {
-	// NOTE: Don't set any new buffered actions from this function as it's being calle dby the buffer system already. Buffered actions can't buffer new actions
+	// NOTE: Don't set any new buffered actions from this function as it's being called by the buffer system already. Buffered actions can't buffer new actions
 
 	bool bSuccess = false;
 
 	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)
 	{
-		bool bCanSetBuffer = false;
-		bSuccess = combatComp->Attack(Action, Move, bCanSetBuffer);
-		if (bSuccess) inputComp->ResetInputTimingsAtk();
+		FPlayerAtkData* atkData = combatComp->GetPotentialAtkData(Action, Move);
+		if (!atkData || !atkData->montage) return;
+
+		UActionState* attackState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Attack);
+		if (stateMachineComp->ChangeActionState(attackState, false))
+		{
+			if (combatComp->Attack(atkData, Move)) inputComp->ResetInputTimingsAtk();
+			else stateMachineComp->ClearActionState();
+		}
 	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && combatComp)   bSuccess = combatComp->Dodge(Move);
 	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpStart) && locoComp) bSuccess = locoComp->JumpStart();

@@ -251,29 +251,6 @@ bool UPlayerCombatComponent::HasHigherAtkPriority(FPlayerAtkData* CurrentChoice,
 	return EvaluatingChoice->bInputDelay && !CurrentChoice->bInputDelay; // Input Delay has next prioirty
 }
 
-bool UPlayerCombatComponent::Attack(const FGameplayTag& ActionTag, const FVector2D& Move, bool& bCanSetBuffer)
-{
-	bCanSetBuffer = false;
-	if (!EnsureReferences()) return false;
-
-	// 1: Get Potential atk Data
-	FPlayerAtkData* potentialAtkData = GetPotentialAtkData(ActionTag, Move);
-	if (!potentialAtkData || !potentialAtkData->montage) return false;
-
-	// 2: Try to enter attack state
-	UActionState* attackState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Attack);
-	if (!stateMachineComp->ChangeActionState(attackState, false))
-	{
-		bCanSetBuffer = true;
-		return false;
-	}
-
-	// 3: Perform the attack
-	PerformAttack(potentialAtkData, Move);
-
-	return true;
-}
-
 FPlayerAtkData* UPlayerCombatComponent::GetPotentialAtkData(const FGameplayTag& ActionTag, const FVector2D& Move)
 {
 	UDataTable* activeAtkDT = atkDataTBs[chakraNatureActive];
@@ -317,8 +294,10 @@ FPlayerAtkData* UPlayerCombatComponent::GetPotentialAtkData(const FGameplayTag& 
 	return nextAtkData;
 }
 
-void UPlayerCombatComponent::PerformAttack(FPlayerAtkData* AtkData, const FVector2D& Move)
+bool UPlayerCombatComponent::Attack(FPlayerAtkData* AtkData, const FVector2D& Move)
 {
+	if (!EnsureReferences() || !AtkData) return false;
+
 	currentAtkData = AtkData; // Set current attack data to new attack data
 	move = Move; // Set current move stick value to new move stick value
 	bResetCombo = false; // Every attack sets this to false. Use animation notifies to set it to true
@@ -331,8 +310,9 @@ void UPlayerCombatComponent::PerformAttack(FPlayerAtkData* AtkData, const FVecto
 			iCombatant->AddTags(actionBlockedTagsAtk);
 			world->GetTimerManager().SetTimer(TH_ActionsBlockedAtk, [this] () { iCombatant->RemoveTags(actionBlockedTagsAtk); }, 0.1f, false);
 		}
+		return true;
 	}
-	else stateMachineComp->ClearActionState();
+	else return false;
 }
 
 void UPlayerCombatComponent::ClearAtkData()
@@ -587,9 +567,8 @@ void UPlayerCombatComponent::TryPerfectBlock(FAtkHitData& HitData)
 
 		// Treat perfect block as entering the attack state since we want the attack state's "Exit State" functionality
 		UActionState* attackState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Attack);
-		if (!stateMachineComp->ChangeActionState(attackState, true)) stateMachineComp->ClearActionState();
-
-		PerformAttack(perfectBlockData, {0, 0}); // Perform the perfect block montage. The move input is irrelevant
+		if (stateMachineComp->ChangeActionState(attackState, true)) Attack(perfectBlockData, {0, 0});
+		else stateMachineComp->ClearActionState();
 	}
 }
 

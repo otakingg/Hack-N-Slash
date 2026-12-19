@@ -59,8 +59,6 @@ private:
 	/* -------------------- Attack -----------------------*/
     bool IsAtkContextValid(const FPlayerAtkData& AtkData, const FGameplayTag& PlayerAction, const FVector2D& Move) const; // Context-based attack selection
 	bool HasHigherAtkPriority(FPlayerAtkData* CurrentChoice, FPlayerAtkData* EvaluatingChoice) const; // Does the attack we're looking at have > prioirty than the current choice
-	FPlayerAtkData* GetPotentialAtkData(const FGameplayTag& ActionTag, const FVector2D& Move); // Searches the active attack data table for valid attacks
-    void PerformAttack(FPlayerAtkData* AtkData, const FVector2D& Move); // Actually performs the attack (Plays the montage, sets the current attack data, etc.)
 
 	/* -------------------- Block -----------------------*/
 	void TryBlock(FAtkHitData& HitData);
@@ -273,7 +271,8 @@ public:
 	/* ----------------- Intents ---------------*/
 	// NOTE: The "buffer" variable lets the system know if an action is being requested by the player directly or the input buffer system
 
-	bool Attack(const FGameplayTag& ActionTag, const FVector2D& Move, bool& bCanSetBuffer);
+	FPlayerAtkData* GetPotentialAtkData(const FGameplayTag& ActionTag, const FVector2D& Move); // Searches the active attack data table for valid attacks
+    bool Attack(FPlayerAtkData* AtkData, const FVector2D& Move); // Actually performs the attack (Plays the montage, sets the current attack data, etc.)
 	bool BlockStart();
 	bool BlockHold();
 	void BlockStop(); // Block Stop can't be buffered
