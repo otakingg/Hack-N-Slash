@@ -345,35 +345,21 @@ bool UPlayerCombatComponent::BlockStart()
 	UWorld* world = GetWorld();
 	if (!world || !EnsureReferences() || !blockMontage) return false;
 
-	// Try to enter "Block" state
-	if (!stateMachineComp->ChangeActionState(stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Block), false)) return false;
-
-	// Try to play block montage
-	if (animInst->PlayMontage(blockMontage))
+	if (animInst->PlayMontage(blockMontage)) // Try to play block montage
 	{
-		bPerfectBlockWindow = true;
+		bPerfectBlockWindow = true; // Open perfect block window
 		world->GetTimerManager().SetTimer(TH_BlockPerfect, this, &UPlayerCombatComponent::ClosePerfectBlockWindow, perfectBlockWindow, false);
 		return true;
 	}
-	else
-	{
-		stateMachineComp->ClearActionState();
-		return false;
-	}
+	else return false;
 }
 
 bool UPlayerCombatComponent::BlockHold()
 {
 	if (!EnsureReferences() || !blockMontage) return false;
 
-	if (!stateMachineComp->ChangeActionState(stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Block), false)) return false;
-
 	if (animInst->PlayMontage(blockMontage)) return true;
-	else
-	{
-		stateMachineComp->ClearActionState();
-		return false;
-	}
+	else return false;
 }
 
 void UPlayerCombatComponent::BlockStop()
