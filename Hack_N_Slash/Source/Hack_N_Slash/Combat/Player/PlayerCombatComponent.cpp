@@ -102,42 +102,6 @@ void UPlayerCombatComponent::ChangeChakraNature(EChakraNature Nature)
 	}
 }
 
-bool UPlayerCombatComponent::RegenChakraHold()
-{
-	UWorld* world = GetWorld();
-	if (!world || !EnsureReferences()) return false;
-	else if (iCombatant->HasTag(Tags::StateMachine::Action::Combat::RegenChakra) && chakraRegenTimeStamp > 0 && world->GetTimeSeconds() - chakraRegenTimeStamp >= chakraRegenRate)
-	{
-		UpdateChakraMeterPercent(chakraRegenPercent);
-		chakraRegenTimeStamp = world->GetTimeSeconds();
-
-		if (chakraMeter >= chakraMax)
-		{
-			if (regenChakraMont) animInst->Montage_JumpToSection("End", regenChakraMont);
-			else animInst->Montage_Stop(0.25f);
-
-			stateMachineComp->ClearActionState();
-		}
-	}
-	else if (regenChakraMont)
-	{
-		UActionState* regenChakraState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::RegenChakra);
-		if (!stateMachineComp->ChangeActionState(regenChakraState, false)) return false;
-
-		if (animInst->PlayMontage(regenChakraMont)) chakraRegenTimeStamp = world->GetTimeSeconds();
-		else stateMachineComp->ClearActionState();
-	}
-	return true;
-}
-
-void UPlayerCombatComponent::RegenChakraStop()
-{
-	if (!EnsureReferences() || chakraMeter >= chakraMax) return;
-	
-	animInst->Montage_Stop(0.25f);
-	stateMachineComp->ClearActionState();
-}
-
 float UPlayerCombatComponent::GetChakraPercentage() const
 {
 	if (chakraMeter <= 0 || chakraMax <= 0) return 0.0f;
@@ -305,11 +269,6 @@ bool UPlayerCombatComponent::Attack(FPlayerAtkData* AtkData, const FVector2D& Mo
 	if (animInst->PlayMontage(currentAtkData->montage, currentAtkData->montageSection))
 	{
 		UpdateChakraMeterWhole(-AtkData->chakraCost); // Reduce chakra by the attack's cost
-		if (UWorld* world = GetWorld())
-		{
-			iCombatant->AddTags(actionBlockedTagsAtk);
-			world->GetTimerManager().SetTimer(TH_ActionsBlockedAtk, [this] () { iCombatant->RemoveTags(actionBlockedTagsAtk); }, 0.1f, false);
-		}
 		return true;
 	}
 	else return false;
@@ -362,13 +321,7 @@ bool UPlayerCombatComponent::BlockHold()
 	else return false;
 }
 
-void UPlayerCombatComponent::BlockStop()
-{
-	if (!EnsureReferences()) return;
-
-	if (blockMontage) animInst->Montage_JumpToSection("End", blockMontage);
-	stateMachineComp->ClearActionState();
-}
+void UPlayerCombatComponent::BlockStop() { if (animInst && blockMontage) animInst->Montage_JumpToSection("End", blockMontage); }
 
 void UPlayerCombatComponent::ClosePerfectBlockWindow()
 {
@@ -407,15 +360,11 @@ bool UPlayerCombatComponent::Dodge(const FVector2D& Move)
 	UWorld* world = GetWorld();
 	if (!world) return false;
 
-	// 1) Try to enter the dodge state
-	UActionState* dodgeState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Dodge);
-	if (!stateMachineComp->ChangeActionState(dodgeState, false)) return false;
-
-	// 2) Get the appropriate dodge montage
+	// 1) Get the appropriate dodge montage
 	currentDodgeMont = nullptr;
 	UAnimMontage* dodgeMont = nullptr;
 
-	if (stateMachineComp->IsAirborne())
+	if (iCombatant->HasTag(Tags::StateMachine::Movement::Airborne))
 	{
 		++airDodgeCount; // Increase air dodge count
 		airDodgeCount = FMath::Clamp(airDodgeCount, 0, maxAirDodges);
@@ -423,7 +372,7 @@ bool UPlayerCombatComponent::Dodge(const FVector2D& Move)
 	}
 	else dodgeMont = groundDodgeMont; // Use the gorund dodge montage
 
-	// 3) Calc dodge velocity, then rotate in that direction if necessary
+	// 2) Calc dodge velocity, then rotate in that direction if necessary
 	if (!Move.IsNearlyZero()) // If move input isn't 0 we need to rotate in that direction
 	{
 		AActor* target = playerTargettingComp ? playerTargettingComp->GetCurrentTarget() : nullptr;
@@ -434,19 +383,14 @@ bool UPlayerCombatComponent::Dodge(const FVector2D& Move)
 	}
 	FVector dodgeVelocity = ownerChar->GetActorForwardVector() * (distance / duration); // Calculate the necessary velocity to cover the dodge distance in the desired duration
 
-	// 4) Play the dodge montage
-	if (!animInst->PlayMontage(dodgeMont))
-	{
-		stateMachineComp->ClearActionState();
-		return false;
-	}
+	// 3) Play the dodge montage
+	if (!animInst->PlayMontage(dodgeMont)) return false;
 	currentDodgeMont = dodgeMont; // Set the current dodge montage to the calculated one
 
-	// 5) Apply dodge movement using a ROOT MOTION CONSTANT FORCE
+	// 4) Apply dodge movement using a ROOT MOTION CONSTANT FORCE
 	UAsyncRootMovement* dodgeRootMovement = locoComp->ApplyRootMotionSourceConstant(duration, dodgeVelocity, velocityOnFinishMode, setVelocityOnFinish, clampVelocityOnFinish, strengthOverTime, bIsAdditive);
 	if (!dodgeRootMovement) // Fail-safe if the root movement failed
 	{
-		stateMachineComp->ClearActionState();
 		animInst->Montage_Stop(0.25f, currentDodgeMont);
 		currentDodgeMont = nullptr;
 		return false;

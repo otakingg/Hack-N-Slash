@@ -88,8 +88,6 @@ namespace Tags
 		FGameplayTag LookStick                     = FGameplayTag::RequestGameplayTag("PlayerAction.Look.Stick");
 		FGameplayTag Move                          = FGameplayTag::RequestGameplayTag("PlayerAction.Move");
 		FGameplayTag MoveRelease                   = FGameplayTag::RequestGameplayTag("PlayerAction.Move.Release");
-		FGameplayTag RegenChakraHold               = FGameplayTag::RequestGameplayTag("PlayerAction.RegenChakra.Hold");
-		FGameplayTag RegenChakraRelease            = FGameplayTag::RequestGameplayTag("PlayerAction.RegenChakra.Release");
 		//FGameplayTag WallJump                    = FGameplayTag::RequestGameplayTag("PlayerAction.Wall.Jump");  
 		//FGameplayTag WallRun                     = FGameplayTag::RequestGameplayTag("PlayerAction.Wall.Run");
 	}
@@ -107,7 +105,6 @@ namespace Tags
 				FGameplayTag Dodge       = FGameplayTag::RequestGameplayTag("State.Action.Combat.Dodge");
 				FGameplayTag Jump        = FGameplayTag::RequestGameplayTag("State.Action.Combat.Jump");
 				FGameplayTag Parry       = FGameplayTag::RequestGameplayTag("State.Action.Combat.Parry");
-				FGameplayTag RegenChakra = FGameplayTag::RequestGameplayTag("State.Action.Combat.RegenChakra");
 			}
 
 			namespace Reaction
@@ -145,7 +142,6 @@ namespace Tags
 			FGameplayTag LockOnOff   = FGameplayTag::RequestGameplayTag("Status.ActionBlocked.LockOnOff");
 			FGameplayTag Look        = FGameplayTag::RequestGameplayTag("Status.ActionBlocked.Look");
 			FGameplayTag Move        = FGameplayTag::RequestGameplayTag("Status.ActionBlocked.Move");
-			FGameplayTag RegenChakra = FGameplayTag::RequestGameplayTag("Status.ActionBlocked.RegenChakra");
 		}
 
 		namespace ActionCancelableBy { FGameplayTag Move = FGameplayTag::RequestGameplayTag("Status.ActionCancelableBy.Move"); }

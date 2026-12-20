@@ -34,6 +34,5 @@ void UBlockState::FaceDamageSource(AActor* Actor, FVector Location)
 FGameplayTag UBlockState::ResolvePlayerAction_Implementation(const FGameplayTag& PlayerAction)
 {
     if (PlayerAction.MatchesTagExact(Tags::PlayerAction::Move)) return Tags::PlayerAction::Dodge;
-    else if (PlayerAction.MatchesTagExact(Tags::PlayerAction::RegenChakraRelease)) return Tags::PlayerAction::None;
     else return PlayerAction;
 }

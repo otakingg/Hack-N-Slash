@@ -95,8 +95,6 @@ namespace Tags
 		extern FGameplayTag LookStick;
 		extern FGameplayTag Move;
 		extern FGameplayTag MoveRelease;
-		extern FGameplayTag RegenChakraHold;
-		extern FGameplayTag RegenChakraRelease;
 		//extern FGameplayTag WallJump;
 		//extern FGameplayTag WallRun;
 	}
@@ -116,7 +114,6 @@ namespace Tags
 				extern FGameplayTag Dodge;
 				extern FGameplayTag Jump;
 				extern FGameplayTag Parry;
-				extern FGameplayTag RegenChakra;
 			}
 
 			namespace Reaction
@@ -156,7 +153,6 @@ namespace Tags
 			extern FGameplayTag LockOnOff;
 			extern FGameplayTag Look;
 			extern FGameplayTag Move;
-			extern FGameplayTag RegenChakra;
 		}
 
 		// Represents wether an action can cancel the effects of previous actions when it's happening

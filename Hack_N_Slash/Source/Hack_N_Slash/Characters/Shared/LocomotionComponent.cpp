@@ -205,8 +205,6 @@ bool ULocomotionComponent::Move(const FVector2D& Move)
 bool ULocomotionComponent::JumpStart()
 {
     if (!EnsureReferences() || (ownerChar->JumpCurrentCount >= ownerChar->JumpMaxCount)) return false;
-
-    if (!stateMachineComp->ChangeActionState(stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Jump), false)) return false;
     
     // Jumping always stop any montages being played
     if (animInst) animInst->Montage_Stop(0.25f);

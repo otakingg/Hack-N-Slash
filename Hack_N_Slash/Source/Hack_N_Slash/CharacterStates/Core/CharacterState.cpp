@@ -132,12 +132,6 @@ FGameplayTag UMovementState::ResolvePlayerInput_Implementation(EPlayerInput Play
 
     case EPlayerInput::MoveComplete:
         return Tags::PlayerAction::MoveRelease;
-
-    case EPlayerInput::RegenChakraTrigger:
-        return Tags::PlayerAction::RegenChakraHold;
-    
-    case EPlayerInput::RegenChakraComplete:
-        return Tags::PlayerAction::RegenChakraRelease;
     
     default:
         return Tags::PlayerAction::None;
@@ -166,7 +160,6 @@ FGameplayTag UActionState::ResolvePlayerAction_Implementation(const FGameplayTag
 {
     FGameplayTagContainer doNothingTags; // Tags that should usually be ignored
     doNothingTags.AddTag(Tags::PlayerAction::BlockRelease); // Override in block state
-    doNothingTags.AddTag(Tags::PlayerAction::RegenChakraRelease); // Override in regen chakra state
 
     if (PlayerAction.MatchesAnyExact(doNothingTags)) return Tags::PlayerAction::None;
     else return PlayerAction;

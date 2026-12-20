@@ -70,29 +70,31 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 {
 	// NOTE: Don't buffer hold actions, as they don't really make sense to buffer since the player will continuously hold the action
 
+	if (!inputComp) return;
+
 	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)
 	{
 		FPlayerAtkData* atkData = combatComp->GetPotentialAtkData(Action, Move); // Try to get potential attack data
 		if (!atkData || !atkData->montage) return; // Leave if there's none
 
-		bool bCanAtk = true;
+		bool bStateBlocked = false;
 
 		if (stateMachineComp) // If state machine exists, try to enter attack state
 		{
 			UActionState* attackState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Attack);
-			if (!stateMachineComp->ChangeActionState(attackState, false)) bCanAtk = false; // If couldn't enter attack state, set can attack to false
+			if (!stateMachineComp->ChangeActionState(attackState, false)) bStateBlocked = true; // If can't enter state, mark it as blocked
 		}
 
-		if (bCanAtk) // If can attack, try it
+		if (bStateBlocked)
 		{
-			if (combatComp->Attack(atkData, Move)) // Try to attack
-			{
-				inputComp->ClearActionBuffer();
-				inputComp->ResetInputTimingsAtk();
-			}
-			else if (stateMachineComp) stateMachineComp->ClearActionState(); // If attack wasn't successful, clear the action state
+			if (Action != Tags::PlayerAction::AttackHeavyHold && Action != Tags::PlayerAction::AttackLightHold && Action != Tags::PlayerAction::AttackNinjutsuHold) inputComp->SetActionBuffer(Action, Move);
 		}
-		else if (Action != Tags::PlayerAction::AttackHeavyHold && Action != Tags::PlayerAction::AttackLightHold && Action != Tags::PlayerAction::AttackNinjutsuHold) inputComp->SetActionBuffer(Action, Move);
+		else if (combatComp->Attack(atkData, Move)) // Try to attack
+		{
+			inputComp->ClearActionBuffer();
+			inputComp->ResetInputTimingsAtk();
+		}
+		else if (stateMachineComp) stateMachineComp->ClearActionState(); // If attack wasn't successful, clear the action state
 	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockStart) && combatComp)
 	{
@@ -116,16 +118,38 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 		if (combatComp->BlockHold()) inputComp->ClearActionBuffer();
 		else if (stateMachineComp) stateMachineComp->ClearActionState();
 	}
-	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockRelease) && combatComp)             combatComp->BlockStop();
+	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockRelease) && combatComp)
+	{
+		combatComp->BlockStop();
+		if (stateMachineComp) stateMachineComp->ClearActionState(); 
+	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && combatComp)
 	{
-		if (combatComp->Dodge(Move)) inputComp->ClearActionBuffer();
-		else                         inputComp->SetActionBuffer(Action, Move);
+		bool bStateBlocked = false;
+
+		if (stateMachineComp)
+		{
+			UActionState* dodgeState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Dodge);
+			if (!stateMachineComp->ChangeActionState(dodgeState, false)) bStateBlocked = true;
+		}
+
+		if (bStateBlocked)                inputComp->SetActionBuffer(Action, Move);
+		else if (combatComp->Dodge(Move)) inputComp->ClearActionBuffer();
+		else if (stateMachineComp)        stateMachineComp->ClearActionState();
 	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpStart) && locoComp)
 	{
-		if (locoComp->JumpStart()) inputComp->ClearActionBuffer();
-		else                       inputComp->SetActionBuffer(Action, Move);
+		bool bStateBlocked = false;
+
+		if (stateMachineComp)
+		{
+			UActionState* jumpState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Jump);
+			if (!stateMachineComp->ChangeActionState(jumpState, false)) bStateBlocked = true;
+		}
+
+		if (bStateBlocked)              inputComp->SetActionBuffer(Action, Move);
+		else if (locoComp->JumpStart()) inputComp->ClearActionBuffer();
+		else if (stateMachineComp)      stateMachineComp->ClearActionState();
 	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpRelease) && locoComp)                locoComp->JumpStop();
 	else if (Action.MatchesTagExact(Tags::PlayerAction::LockOnOffStart) && playerTargettingComp) playerTargettingComp->ToggleHardTarget();
@@ -137,17 +161,13 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 		if (locoComp) locoComp->Move(Move);
 	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::MoveRelease) && combatComp)              combatComp->SprintStop();
-	else if (Action.MatchesTagExact(Tags::PlayerAction::RegenChakraHold) && combatComp)
-	{
-		if (combatComp->RegenChakraHold()) inputComp->ClearActionBuffer();
-	}
-	else if (Action.MatchesTagExact(Tags::PlayerAction::RegenChakraRelease) && combatComp)       combatComp->RegenChakraStop();
 }
 
 void APlayer_Base::TryBufferedAction(const FGameplayTag Action, const FVector2D Move)
 {
 	// NOTE: Don't set any new buffered actions from this function as it's being called by the buffer system already. Buffered actions can't buffer new actions
 
+	if (!inputComp) return;
 	bool bSuccess = false;
 
 	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)
@@ -166,10 +186,30 @@ void APlayer_Base::TryBufferedAction(const FGameplayTag Action, const FVector2D 
 			bSuccess = true;
 			inputComp->ResetInputTimingsAtk();
 		}
-		else stateMachineComp->ClearActionState();
+		else if (stateMachineComp) stateMachineComp->ClearActionState();
 	}
-	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && combatComp)   bSuccess = combatComp->Dodge(Move);
-	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpStart) && locoComp) bSuccess = locoComp->JumpStart();
+	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && combatComp)
+	{
+		if (stateMachineComp)
+		{
+			UActionState* dodgeState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Dodge);
+			if (!stateMachineComp->ChangeActionState(dodgeState, false)) return;
+		}
+
+		bSuccess = combatComp->Dodge(Move);
+		if (!bSuccess && stateMachineComp) stateMachineComp->ClearActionState();
+	}
+	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpStart) && locoComp)
+	{
+		if (stateMachineComp)
+		{
+			UActionState* jumpState = stateMachineComp->GetActionStateByTag(Tags::StateMachine::Action::Combat::Jump);
+			if (!stateMachineComp->ChangeActionState(jumpState, false)) return;
+		}
+
+		bSuccess = locoComp->JumpStart();
+		if (!bSuccess && stateMachineComp) stateMachineComp->ClearActionState();
+	}
 
 	if (bSuccess) inputComp->ClearActionBuffer();
 }

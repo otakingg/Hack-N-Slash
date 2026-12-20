@@ -80,9 +80,6 @@ protected:
 	bool bDebug = false;
 
 	/* -------------------- Chakra -----------------------*/
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat|Chakra")
-	UAnimMontage* regenChakraMont = nullptr;
-	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat|Chakra")
 	EChakraNature chakraNatureActive = EChakraNature::None;
 
@@ -98,15 +95,6 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat|Chakra", meta = (ClampMin = 0))
 	int32 chakraMeter = 0;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat|Chakra", meta = (ClampMin = 0.01f, ClampMax = 1, ToolTip = "What chakra % will regen every 'regen rate' seconds when charging"))
-	float chakraRegenPercent = 0.05f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat|Chakra", meta = (ClampMin = 0.1f, ToolTip = "How often charging replenishes your chakra"))
-	float chakraRegenRate = 1.0f;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat|Chakra")
-	float chakraRegenTimeStamp = -1.0f;
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat|Chakra", meta = (ClampMin = 0, ClampMax = 1, ToolTip = "Percent of chakra regenerated on successfull attack hits"))
 	float chakraRefundAtk = 0.05f;
 
@@ -114,9 +102,6 @@ protected:
 	float chakraRefundPerfectBlock = 0.1f;
 
 	/* -------------------- Attack -----------------------*/
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat|Attack", meta = (ToolTip = "Actions that attacking will temporarily block. Still add them via 'AddTags' notify state. This is just a quick safeguard"))
-	TArray<FGameplayTag> actionBlockedTagsAtk;
-	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat|Attack")
 	TMap<EChakraNature, UDataTable*> atkDataTBs;
 
@@ -269,16 +254,12 @@ public:
 	void ReceieveHit(FAtkHitData& HitData); // Handles addtional functionality the player wants when processing a hit
 
 	/* ----------------- Intents ---------------*/
-	// NOTE: The "buffer" variable lets the system know if an action is being requested by the player directly or the input buffer system
-
 	FPlayerAtkData* GetPotentialAtkData(const FGameplayTag& ActionTag, const FVector2D& Move); // Searches the active attack data table for valid attacks
     bool Attack(FPlayerAtkData* AtkData, const FVector2D& Move); // Actually performs the attack (Plays the montage, sets the current attack data, etc.)
 	bool BlockStart();
 	bool BlockHold();
-	void BlockStop(); // Block Stop can't be buffered
+	void BlockStop();
 	bool Dodge(const FVector2D& Move = FVector2D::ZeroVector);
-	bool RegenChakraHold();
-	void RegenChakraStop();
 
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	void SprintStop(); // Call this during all action state's "Exit State" function except "Jump". Jump is exempt so the player can keep their speed when jumping
