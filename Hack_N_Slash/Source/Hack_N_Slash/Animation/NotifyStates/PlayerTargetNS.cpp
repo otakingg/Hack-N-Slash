@@ -22,6 +22,8 @@ void UPlayerTargetNS::NotifyBegin(USkeletalMeshComponent *MeshComp, UAnimSequenc
     ULocomotionComponent* locoComp = ownerChar->FindComponentByClass<ULocomotionComponent>();
     if (!locoComp) return;
 
+    locoComp->ClearWarpData(); // Always reset warp data, when trying to get another target
+
     UPlayerCombatComponent* playerCombatComp = ownerChar->FindComponentByClass<UPlayerCombatComponent>();
     if (!playerCombatComp) return;
 
@@ -59,26 +61,17 @@ void UPlayerTargetNS::NotifyBegin(USkeletalMeshComponent *MeshComp, UAnimSequenc
     AActor* target = playerTargettingComp->GetCurrentTarget();
     if (!target)
     {
-        locoComp->ClearWarpData();
         if (bSnapToInputDirectionIfNoTarget) SnapToMoveInputDirection(ownerChar, playerCombatComp->move);
         return;
     }
 
     FVector targetLoc = target->GetActorLocation();
-    if (playerTargettingComp->GetLockedOn() && bLimitWarpDistLockOn && FVector::Dist(ownerChar->GetActorLocation(), targetLoc) > softRadius)
-    {
-        locoComp->ClearWarpData();
-        return;
-    }
+    if (playerTargettingComp->GetLockedOn() && bLimitWarpDistLockOn && FVector::Dist(ownerChar->GetActorLocation(), targetLoc) > softRadius) return;
 
     if (velocityThreshold > 0)
     {
         UMovementComponent* targetMoveComp = target->FindComponentByClass<UMovementComponent>();
-        if (targetMoveComp && targetMoveComp->Velocity.Size() > velocityThreshold)
-        {
-            locoComp->ClearWarpData();
-            return;
-        }
+        if (targetMoveComp && targetMoveComp->Velocity.Size() > velocityThreshold) return;
     }
 
     FVector warpLoc;

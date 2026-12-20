@@ -56,7 +56,9 @@ public:
 
 	bool GetLockedOn() const { return bLockedOn; }
 	
+	UFUNCTION(BlueprintCallable, Category = "Targeting", meta = (ToolTip = "Call this during the player's attack state 'Exit State' functionality"))
 	void ClearCurrentTarget();
+	
 	AActor* GetCurrentTarget() const { return currentTarget; }
 
 	// Try to select a target base don the desired targeting style

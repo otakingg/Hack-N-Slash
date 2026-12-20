@@ -175,6 +175,7 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Locomotion")
     void UpdateWarpData(const FVector& DesiredLoc, const FRotator& DesiredRot);
 	
+    UFUNCTION(BlueprintCallable, Category = "Locomotion")
     void ClearWarpData();
 
 

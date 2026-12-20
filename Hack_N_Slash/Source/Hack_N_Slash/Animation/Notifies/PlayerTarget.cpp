@@ -23,6 +23,8 @@ void UPlayerTarget::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* 
     ULocomotionComponent* locoComp = ownerChar->FindComponentByClass<ULocomotionComponent>();
     if (!locoComp) return;
 
+    locoComp->ClearWarpData(); // Always reset warp data, when trying to get another target
+
     UPlayerCombatComponent* playerCombatComp = ownerChar->FindComponentByClass<UPlayerCombatComponent>();
     if (!playerCombatComp) return;
 
@@ -59,25 +61,17 @@ void UPlayerTarget::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* 
     AActor* target = playerTargettingComp->GetCurrentTarget();
     if (!target)
     {
-        locoComp->ClearWarpData();
         if (bSnapToInputDirectionIfNoTarget) SnapToMoveInputDirection(ownerChar, playerCombatComp->move);
         return;
     }
 
     FVector targetLoc = target->GetActorLocation();
-    if (playerTargettingComp->GetLockedOn() && bLimitWarpDistLockOn && FVector::Dist(ownerChar->GetActorLocation(), targetLoc) > softRadius)
-    {
-        locoComp->ClearWarpData();
-        return;
-    }
+    if (playerTargettingComp->GetLockedOn() && bLimitWarpDistLockOn && FVector::Dist(ownerChar->GetActorLocation(), targetLoc) > softRadius) return;
 
     FVector predLoc = targetLoc;
     if (predictionTime > 0)
     {
-        if (UMovementComponent* targetMoveComp = target->FindComponentByClass<UMovementComponent>())
-        {
-            predLoc += (targetMoveComp->Velocity * predictionTime);
-        }
+        if (UMovementComponent* targetMoveComp = target->FindComponentByClass<UMovementComponent>()) predLoc += (targetMoveComp->Velocity * predictionTime);
     }
 
     FVector warpLoc;

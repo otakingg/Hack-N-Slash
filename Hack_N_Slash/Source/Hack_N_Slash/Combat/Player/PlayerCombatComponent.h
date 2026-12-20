@@ -18,11 +18,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnChakraUpdate, float, NewPercent,
 class ICombatant;
 class UCharacterMovementComponent;
 class UCombatantAnimInstance;
-class UCombatResolutionComponent;
-class UCombatTraceComponent;
 class ULocomotionComponent;
 class UPlayerInputComponent;
-class UPlayerTargettingComponent;
 class UStateMachineComponent;
 struct FAtkHitData;
 
@@ -34,13 +31,10 @@ class HACK_N_SLASH_API UPlayerCombatComponent : public UActorComponent
 private:
 	ICombatant* iCombatant = nullptr;
 	UPROPERTY(Transient) UCombatantAnimInstance* animInst = nullptr;
-	UPROPERTY(Transient) UCombatResolutionComponent* combatResComp = nullptr;
-	UPROPERTY(Transient) UPlayerInputComponent* inputComp = nullptr;
 	UPROPERTY(Transient) ACharacter* ownerChar = nullptr;
 	UPROPERTY(Transient) UCharacterMovementComponent* moveComp = nullptr;
-	UPROPERTY(Transient) UPlayerTargettingComponent* playerTargettingComp = nullptr;
+	UPROPERTY(Transient) UPlayerInputComponent* inputComp = nullptr;
 	UPROPERTY(Transient) UStateMachineComponent* stateMachineComp = nullptr;
-	UPROPERTY(Transient) UCombatTraceComponent* traceComp = nullptr;
 	UPROPERTY(Transient) ULocomotionComponent* locoComp = nullptr;
 
 	FPlayerAtkData* currentAtkData = nullptr; // Stores the current attack data the player has
@@ -227,10 +221,7 @@ public:
 
 	/* -------------------- Attack -----------------------*/
 	UFUNCTION(BlueprintCallable, Category = "Combat")
-	void ClearAtkData(); // Call this in the player Attack State's "Exit" function
-
-	UFUNCTION(BlueprintCallable, Category = "Combat")
-	void ClearTargetingData(); // Call this in the player Attack State's "Exit" function
+	void ClearAtkData(); // Call this in the player's Attack State "Exit" function
 
 	// The active data table will be searched if one is not provided
 	FPlayerAtkData* GetAtkData(const FName& ID, const FString& Reason, UDataTable* DataTable = nullptr) const;

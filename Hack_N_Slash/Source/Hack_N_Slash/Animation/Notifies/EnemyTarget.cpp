@@ -22,35 +22,22 @@ void UEnemyTarget::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* A
     ULocomotionComponent* locoComp = owner->FindComponentByClass<ULocomotionComponent>();
     if (!locoComp) return;
 
+    locoComp->ClearWarpData();
+
     AActor* target = brainComp->blackboard.TargetActor;
-    if (!target)
-    {
-        locoComp->ClearWarpData();
-        return;
-    }
+    if (!target) return;
 
     FVector ownerLoc = owner->GetActorLocation();
     FVector targetLoc = target->GetActorLocation();
 
-    if (maxWarpDist > 0.0f && FVector::Dist(ownerLoc, targetLoc) > maxWarpDist)
-    {
-        locoComp->ClearWarpData();
-        return;
-    }
+    if (maxWarpDist > 0.0f && FVector::Dist(ownerLoc, targetLoc) > maxWarpDist) return;
 
-    if (maxWarpHeight > 0.0f && FMath::Abs(targetLoc.Z - ownerLoc.Z) > maxWarpHeight)
-    {
-        locoComp->ClearWarpData();
-        return;
-    }
+    if (maxWarpHeight > 0.0f && FMath::Abs(targetLoc.Z - ownerLoc.Z) > maxWarpHeight) return;
 
     FVector predLoc = targetLoc;
     if (predictionTime > 0)
     {
-        if (UMovementComponent* targetMoveComp = target->FindComponentByClass<UMovementComponent>())
-        {
-            predLoc += (targetMoveComp->Velocity * predictionTime);
-        }
+        if (UMovementComponent* targetMoveComp = target->FindComponentByClass<UMovementComponent>()) predLoc += (targetMoveComp->Velocity * predictionTime);
     }
 
     FVector warpLoc;

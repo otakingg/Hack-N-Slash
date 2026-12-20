@@ -5,12 +5,10 @@
 
 #include "../../Interfaces/Combatant.h"
 #include "../../Animation/AnimInstances/CombatantAnimInstance.h"
-#include "../Shared/CombatResolutionComponent.h"
 //#include "../../Interfaces/Damageable.h"
 #include "../../Structs/FAtkHitData.h"
 #include "../../Characters/Player/PlayerInputComponent.h"
 #include "../../Characters/Shared/LocomotionComponent.h"
-#include "../../Combat/Player/PlayerTargettingComponent.h"
 #include "../../Characters/Shared/StateMachineComponent.h"
 
 UPlayerCombatComponent::UPlayerCombatComponent() { PrimaryComponentTick.bCanEverTick = false; }
@@ -84,9 +82,6 @@ bool UPlayerCombatComponent::EnsureReferences()
     }
 
 	if (!locoComp) locoComp = ownerChar->FindComponentByClass<ULocomotionComponent>();
-	if (!combatResComp) combatResComp = ownerChar->FindComponentByClass<UCombatResolutionComponent>();
-	if (!playerTargettingComp) playerTargettingComp = ownerChar->FindComponentByClass<UPlayerTargettingComponent>();
-
     return true;
 }
 
@@ -176,11 +171,11 @@ bool UPlayerCombatComponent::IsAtkContextValid(const FPlayerAtkData& AtkData, co
 		break;
 
 	case ELockRequirement::Off:
-		bLockRequirementMatch = playerTargettingComp && !playerTargettingComp->GetLockedOn();
+		bLockRequirementMatch = iCombatant && !iCombatant->GetLockedOn();
 		break;
 	
 	case ELockRequirement::On:
-		bLockRequirementMatch = playerTargettingComp && playerTargettingComp->GetLockedOn();
+		bLockRequirementMatch = iCombatant && iCombatant->GetLockedOn();
 		break;
 	
 	default:
@@ -196,7 +191,7 @@ bool UPlayerCombatComponent::IsAtkContextValid(const FPlayerAtkData& AtkData, co
 	if (!AtkData.movementStateTarget.IsValid()) bMovementStateTargetMatch = true;
 	else
 	{
-		AActor* target = playerTargettingComp ? playerTargettingComp->GetCurrentTarget() : nullptr;
+		AActor* target = iCombatant ? iCombatant->GetCurrentTarget() : nullptr;
 		ICombatant* iCombatantTarget = Cast<ICombatant>(target);
 		bMovementStateTargetMatch = iCombatantTarget ? iCombatantTarget->HasTag(AtkData.movementStateTarget) : false;
 	}
@@ -278,12 +273,6 @@ void UPlayerCombatComponent::ClearAtkData()
 {
 	currentAtkData = nullptr;
 	move = FVector2D::ZeroVector;
-}
-
-void UPlayerCombatComponent::ClearTargetingData()
-{
-	if (locoComp) locoComp->ClearWarpData();
-	if (playerTargettingComp) playerTargettingComp->ClearCurrentTarget(); // Clear Soft Target. Won't do anything if locked on
 }
 
 FPlayerAtkData* UPlayerCombatComponent::GetAtkData(const FName& ID, const FString& Reason, UDataTable* DataTable) const
@@ -375,7 +364,7 @@ bool UPlayerCombatComponent::Dodge(const FVector2D& Move)
 	// 2) Calc dodge velocity, then rotate in that direction if necessary
 	if (!Move.IsNearlyZero()) // If move input isn't 0 we need to rotate in that direction
 	{
-		AActor* target = playerTargettingComp ? playerTargettingComp->GetCurrentTarget() : nullptr;
+		AActor* target = iCombatant->GetCurrentTarget();
 		FVector localForward, localRight;
 		const FVector dodgeWorldDir = inputComp->GetInputWorldDirRelativeToCamOrTarget(Move, localForward, localRight, target);
 
@@ -426,7 +415,7 @@ void UPlayerCombatComponent::NotifyHitResult(const FAtkHitData& HitData)
 
 void UPlayerCombatComponent::ReceieveHit(FAtkHitData& HitData)
 {
-	if (!EnsureReferences() || !combatResComp) return;
+	if (!EnsureReferences()) return;
 
 	UWorld* world = GetWorld();
 	if (!world) return;

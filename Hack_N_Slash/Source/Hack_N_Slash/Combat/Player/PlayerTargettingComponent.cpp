@@ -7,7 +7,6 @@
 
 #include "../../Interfaces/Damageable.h"
 #include "../../Interfaces/Enemy.h"
-#include "../../Characters/Shared/LocomotionComponent.h"
 
 UPlayerTargettingComponent::UPlayerTargettingComponent() { PrimaryComponentTick.bCanEverTick = true; }
 
@@ -61,19 +60,15 @@ bool UPlayerTargettingComponent::EnsureReferences()
         return false;
     }
 
-	if (!locoComp) locoComp = ownerChar->FindComponentByClass<ULocomotionComponent>();
-
     return true;
 }
 
 void UPlayerTargettingComponent::SoftTarget(ETargetingStyle TargetingStyle, const FVector2D& Move, float TargettingRadius, float TargetHeightCeiling)
 {
-	if (!EnsureReferences() || !locoComp || bLockedOn) return;
+	if (!EnsureReferences() || bLockedOn) return;
 
 	UWorld* world = GetWorld();
 	if (!world) return;
-
-	locoComp->ClearWarpData(); // Clear pevious data
 
 	FVector ownerLoc = ownerChar->GetActorLocation();
 	TArray<AActor*> Targets = GetEnemiesInRadius(TargettingRadius);
