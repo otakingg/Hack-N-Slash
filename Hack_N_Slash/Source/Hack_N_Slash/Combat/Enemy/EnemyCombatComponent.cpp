@@ -1,13 +1,8 @@
 #include "EnemyCombatComponent.h"
-#include "GameFramework/Character.h"
-
 #include "../../Interfaces/Combatant.h"
 #include "../../Animation/AnimInstances/CombatantAnimInstance.h"
-#include "../Shared/CombatResolutionComponent.h"
-#include "../../Combat/Shared/CombatTraceComponent.h"
 #include "../../Structs/FAtkHitData.h"
 #include "../../Structs/FEnemyAtkData.h"
-#include "../../Characters/Shared/LocomotionComponent.h"
 #include "../../Characters/Shared/StateMachineComponent.h"
 
 UEnemyCombatComponent::UEnemyCombatComponent() { PrimaryComponentTick.bCanEverTick = false; }
@@ -20,40 +15,37 @@ void UEnemyCombatComponent::BeginPlay()
 
 bool UEnemyCombatComponent::EnsureReferences()
 {
-    if (!ownerChar) ownerChar = Cast<ACharacter>(GetOwner());
-    if (!ownerChar)
+    if (!ownerPawn) ownerPawn = Cast<APawn>(GetOwner());
+    if (!ownerPawn)
     {
-        UE_LOG(LogTemp, Warning, TEXT("[UEnemyCombatComponent] Owner is not an ACharacter: %s"), *GetNameSafe(GetOwner()));
+        UE_LOG(LogTemp, Warning, TEXT("[UEnemyCombatComponent] Owner is not an APawn: %s"), *GetNameSafe(GetOwner()));
         return false;
     }
 
 	if (!animInst)
 	{
-		if (USkeletalMeshComponent* skeletalMeshComp = ownerChar->GetMesh()) animInst = Cast<UCombatantAnimInstance>(skeletalMeshComp->GetAnimInstance());
+		if (USkeletalMeshComponent* skeletalMeshComp = ownerPawn->GetComponentByClass<USkeletalMeshComponent>())
+		{ animInst = Cast<UCombatantAnimInstance>(skeletalMeshComp->GetAnimInstance()); }
 	}
 	if (!animInst)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[UEnemyCombatComponent] Owner's skeletal mesh does not have a valid combatant animation instance: %s"), *GetNameSafe(ownerChar));
+		UE_LOG(LogTemp, Warning, TEXT("[UEnemyCombatComponent] Owner's skeletal mesh does not have a valid combatant animation instance: %s"), *GetNameSafe(ownerPawn));
 		return false;
 	}
 
-	if (!stateMachineComp) stateMachineComp = ownerChar ? ownerChar->FindComponentByClass<UStateMachineComponent>() : nullptr;
+	if (!stateMachineComp) stateMachineComp = ownerPawn ? ownerPawn->FindComponentByClass<UStateMachineComponent>() : nullptr;
 	if (!stateMachineComp)
     {
-        UE_LOG(LogTemp, Warning, TEXT("[UEnemyCombatComponent] No StateMachineComponent on: %s"), *GetNameSafe(ownerChar));
+        UE_LOG(LogTemp, Warning, TEXT("[UEnemyCombatComponent] No StateMachineComponent on: %s"), *GetNameSafe(ownerPawn));
         return false;
     }
 
-	if (!iCombatant) iCombatant = Cast<ICombatant>(ownerChar);
+	if (!iCombatant) iCombatant = Cast<ICombatant>(ownerPawn);
 	if (!iCombatant)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[UEnemyCombatComponent] Owner does not implement ICombatant: %s"), *GetNameSafe(ownerChar));
+		UE_LOG(LogTemp, Warning, TEXT("[UEnemyCombatComponent] Owner does not implement ICombatant: %s"), *GetNameSafe(ownerPawn));
 		return false;
 	}
-
-	if (!combatResComp) combatResComp = ownerChar ? ownerChar->FindComponentByClass<UCombatResolutionComponent>() : nullptr;
-	if (!locoComp) locoComp = ownerChar ? ownerChar->FindComponentByClass<ULocomotionComponent>() : nullptr;
-	if (!traceComp) traceComp = ownerChar ? ownerChar->FindComponentByClass<UCombatTraceComponent>() : nullptr;
 
     return true;
 }
@@ -67,12 +59,6 @@ bool UEnemyCombatComponent::Attack(const FEnemyAtkData& AtkData)
 
 	if (animInst->PlayMontage(AtkData.montage, AtkData.montageSection)) return true;
 	else return false;
-}
-
-void UEnemyCombatComponent::ClearTargetingData()
-{
-	if (traceComp) traceComp->ClearHitActors();
-	if (locoComp) locoComp->ClearWarpData();
 }
 
 bool UEnemyCombatComponent::Block()
@@ -90,7 +76,7 @@ bool UEnemyCombatComponent::Block()
 
 void UEnemyCombatComponent::ReceieveHit(FAtkHitData& HitData)
 {
-	if (!EnsureReferences() || !combatResComp) return;
+	if (!EnsureReferences()) return;
 
 	if (iCombatant->HasTag(Tags::StateMachine::Action::Combat::Block)) // Blocking
 	{

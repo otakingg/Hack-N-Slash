@@ -5,6 +5,7 @@
 #include "GameFramework/ProjectileMovementComponent.h"
 
 #include "../../../Animation/AnimInstances/CombatantAnimInstance.h"
+#include "../../../Interfaces/Combatant.h"
 #include "../../../Combat/Shared/CombatResolutionComponent.h"
 #include "../../../Interfaces/Damageable.h"
 #include "../../../Characters/Enemy/EnemyBrainComponent.h"
@@ -55,11 +56,7 @@ void UDeadState::OnAnimNotify_Implementation(const FGameplayTag& NotifyTag)
 
     if ((NotifyTag.MatchesTag(Tags::NotifyEvent::StateMachine::TryBounceGround) || NotifyTag.MatchesTag(Tags::NotifyEvent::StateMachine::TryLand)) && animInst)
     {
-        bool bGrounded = false;
-        if (ownerStateMachineComp) bGrounded = ownerStateMachineComp->IsGrounded();
-        else if (moveComp) bGrounded = moveComp->IsMovingOnGround();
-
-        if (bGrounded)
+        if (iCombatant && iCombatant->HasTag(Tags::StateMachine::Movement::Grounded))
         {
             if (UAnimMontage* currentMontage = animInst->GetCurrentActiveMontage())
             {

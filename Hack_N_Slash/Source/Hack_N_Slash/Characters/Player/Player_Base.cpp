@@ -74,7 +74,7 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 
 	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)
 	{
-		FPlayerAtkData* atkData = combatComp->GetPotentialAtkData(Action, Move); // Try to get potential attack data
+		FPlayerAtkData* atkData = combatComp->GetAtkDataByContext(Action, Move); // Try to get potential attack data
 		if (!atkData || !atkData->montage) return; // Leave if there's none
 
 		bool bStateBlocked = false;
@@ -172,7 +172,7 @@ void APlayer_Base::TryBufferedAction(const FGameplayTag Action, const FVector2D 
 
 	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)
 	{
-		FPlayerAtkData* atkData = combatComp->GetPotentialAtkData(Action, Move);
+		FPlayerAtkData* atkData = combatComp->GetAtkDataByContext(Action, Move);
 		if (!atkData || !atkData->montage) return;
 
 		if (stateMachineComp)

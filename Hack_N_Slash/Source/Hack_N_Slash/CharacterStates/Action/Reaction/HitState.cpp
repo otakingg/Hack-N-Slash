@@ -5,6 +5,7 @@
 #include "GameFramework/ProjectileMovementComponent.h"
 
 #include "../../../Animation/AnimInstances/CombatantAnimInstance.h"
+#include "../../../Interfaces/Combatant.h"
 #include "../../../Combat/Shared/CombatResolutionComponent.h"
 #include "../../../Characters/Enemy/EnemyBrainComponent.h"
 #include "../../../Structs/FAtkHitData.h"
@@ -51,12 +52,7 @@ void UHitState::OnAnimNotify_Implementation(const FGameplayTag& NotifyTag)
 
     if (NotifyTag.MatchesTagExact(Tags::NotifyEvent::StateMachine::TryBounceGround) && animInst) // Try to ground bounce
     {
-        // Define grounded
-        bool bGrounded = false;
-        if (ownerStateMachineComp) bGrounded = ownerStateMachineComp->IsGrounded();
-        else if (moveComp) bGrounded = moveComp->IsMovingOnGround();
-
-        if (bGrounded) // If we're grounded
+        if (iCombatant && iCombatant->HasTag(Tags::StateMachine::Movement::Grounded)) // If we're grounded
         {
             if (CanBounceGround() && animInst->PlayMontage(combatResComp->GetHitReactions().bounceGround)) BounceGround(); // If can ground bounce, do it
             else if (UAnimMontage* montage = animInst->GetCurrentActiveMontage()) // Else, land normally
@@ -68,11 +64,7 @@ void UHitState::OnAnimNotify_Implementation(const FGameplayTag& NotifyTag)
     }
     else if (NotifyTag.MatchesTagExact(Tags::NotifyEvent::StateMachine::TryLand) && animInst) // Try to land
     {
-        bool bGrounded = false;
-        if (ownerStateMachineComp) bGrounded = ownerStateMachineComp->IsGrounded();
-        else if (moveComp) bGrounded = moveComp->IsMovingOnGround();
-
-        if (bGrounded) // If we're grounded
+        if (iCombatant && iCombatant->HasTag(Tags::StateMachine::Movement::Grounded)) // If we're grounded
         {
             if (UAnimMontage* montage = animInst->GetCurrentActiveMontage()) // Land
             {

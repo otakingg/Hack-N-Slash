@@ -156,9 +156,7 @@ bool ULocomotionComponent::IsCoyoteJump()
     const float now = world->GetTimeSeconds();
 
     // By definition, coyote jump happens when airborne
-    bool bAirborne = false;
-    if (stateMachineComp) bAirborne = stateMachineComp->IsAirborne();
-    else bAirborne = moveComp->IsFalling();
+    bool bAirborne = iCombatant->HasTag(Tags::StateMachine::Movement::Airborne);
 
     // "Coyote" window: how recently we were grounded
     const bool bCoyote = (now - lastGroundedTime) <= coyoteSeconds;

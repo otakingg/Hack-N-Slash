@@ -38,5 +38,5 @@ public:
 
 	void SetHitData(const FAtkHitData& HitData) { activeHitData = HitData; }
 	void Trace(USkeletalMeshComponent* SkeletalMesh, TArray<FHitBoxShape> HitBoxes, bool bAddToIgnore);
-	void ClearHitActors(); // Clears acotrs to ignore and the active hit data
+	void ClearHitActors(); // Clears actors to ignore and the active hit data
 };

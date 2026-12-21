@@ -6,8 +6,7 @@
 #include "CombatResolutionComponent.generated.h"
 
 class ACharacter;
-class UCharacterMovementComponent;
-class UStateMachineComponent;
+class ICombatant;
 
 // Struct used for storing hit reaction montages for different types of hits
 // Holds most hit reactions, but there are some exceptions
@@ -108,8 +107,7 @@ protected:
     //--------------------------------
 
     UPROPERTY(Transient) ACharacter* ownerChar = nullptr;
-    UPROPERTY(Transient) UCharacterMovementComponent* moveComp = nullptr;
-    UPROPERTY(Transient) UStateMachineComponent* stateMachineComp = nullptr;
+    ICombatant* iCombatant = nullptr;
 
     //--------------------------------
     // Reactions

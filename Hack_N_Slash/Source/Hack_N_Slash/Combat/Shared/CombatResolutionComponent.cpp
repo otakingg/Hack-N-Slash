@@ -1,8 +1,7 @@
 #include "CombatResolutionComponent.h"
 #include "GameFramework/Character.h"
-#include "GameFramework/CharacterMovementComponent.h"
 
-#include "../../Characters/Shared/StateMachineComponent.h"
+#include "../../Interfaces/Combatant.h"
 #include "../..//Utility/Tags.h"
 
 UCombatResolutionComponent::UCombatResolutionComponent() { PrimaryComponentTick.bCanEverTick = false; }
@@ -32,14 +31,12 @@ bool UCombatResolutionComponent::EnsureReferences()
         return false;
     }
 
-    if (!moveComp) moveComp = ownerChar->GetCharacterMovement();
-    if (!moveComp)
+    if (!iCombatant) iCombatant = Cast<ICombatant>(ownerChar);
+    if (!iCombatant)
     {
-        UE_LOG(LogTemp, Warning, TEXT("[UCombatResolutionComponent] Owner doesn't have a valid Movement Comp: %s"), *GetNameSafe(GetOwner()));
+        UE_LOG(LogTemp, Warning, TEXT("[UCombatResolutionComponent] Owner doesn't implement 'Combatabt' interface: %s"), *GetNameSafe(GetOwner()));
         return false;
     }
-
-    if (!stateMachineComp) stateMachineComp = ownerChar->GetComponentByClass<UStateMachineComponent>();
 
     return true;
 }
@@ -184,17 +181,9 @@ void UCombatResolutionComponent::ResolveReaction(FAtkHitData& Hit)
 
 bool UCombatResolutionComponent::CanAirJuggle(FAtkHitData& Hit) const { return bUnlimitedJuggle || (currentAirHits < maxAirHits) || Hit.resolvedReaction == EHitReaction::BounceGround || Hit.attackReaction == EHitReaction::Counter; }
 
-bool UCombatResolutionComponent::IsAirborne() const
-{
-    if (stateMachineComp) return stateMachineComp->IsAirborne();
-    else return moveComp && moveComp->IsFalling();
-}
+bool UCombatResolutionComponent::IsAirborne() const { return iCombatant && iCombatant->HasTag(Tags::StateMachine::Movement::Airborne); }
 
-bool UCombatResolutionComponent::IsGrounded() const
-{
-    if (stateMachineComp) return stateMachineComp->IsGrounded();
-    else return moveComp && moveComp->IsMovingOnGround();
-}
+bool UCombatResolutionComponent::IsGrounded() const { return iCombatant && iCombatant->HasTag(Tags::StateMachine::Movement::Grounded); }
 
 void UCombatResolutionComponent::SetPoiseCalc(int NewPoise)
 {

@@ -16,7 +16,6 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnChakraNatureChange, EChakraNature
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnChakraUpdate, float, NewPercent, float, PrevPercent);
 
 class ICombatant;
-class UCharacterMovementComponent;
 class UCombatantAnimInstance;
 class ULocomotionComponent;
 class UPlayerInputComponent;
@@ -32,7 +31,6 @@ private:
 	ICombatant* iCombatant = nullptr;
 	UPROPERTY(Transient) UCombatantAnimInstance* animInst = nullptr;
 	UPROPERTY(Transient) ACharacter* ownerChar = nullptr;
-	UPROPERTY(Transient) UCharacterMovementComponent* moveComp = nullptr;
 	UPROPERTY(Transient) UPlayerInputComponent* inputComp = nullptr;
 	UPROPERTY(Transient) UStateMachineComponent* stateMachineComp = nullptr;
 	UPROPERTY(Transient) ULocomotionComponent* locoComp = nullptr;
@@ -61,7 +59,7 @@ private:
 	UFUNCTION() void RegenBlockCount();
 
 	/* -------------------- Dodge -----------------------*/
-	UFUNCTION() void EndDodge(UAsyncRootMovement* RootMotion); // Handles functionality for when the dodge ends
+	UFUNCTION() void DodgeEnd(UAsyncRootMovement* RootMotion);
 
 	/* -------------------- Sprint -----------------------*/
 	void SprintStart();
@@ -220,38 +218,40 @@ public:
 	void UpdateChakraMeterWhole(int32 Num);
 
 	/* -------------------- Attack -----------------------*/
+    bool Attack(FPlayerAtkData* AtkData, const FVector2D& Move); // Actually performs the attack (Plays the montage, sets the current attack data, etc.)
+
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	void ClearAtkData(); // Call this in the player's Attack State "Exit" function
 
-	// The active data table will be searched if one is not provided
 	FPlayerAtkData* GetAtkData(const FName& ID, const FString& Reason, UDataTable* DataTable = nullptr) const;
 
 	UFUNCTION(BlueprintPure, Category = "Combat")
 	FPlayerAtkData GetAtkData_BP(const FName& ID, const FString& Reason, UDataTable* DataTable = nullptr) const;
 
+	FPlayerAtkData* GetAtkDataByContext(const FGameplayTag& ActionTag, const FVector2D& Move); // Searches the active attack data table for valid attacks based on player context
+
 	void ResetCombo() { bResetCombo = true; }
 	void SetAtkDelayWindow(bool bflag) { bAtkDelayWindow = bflag; }
 
 	/* -------------------- Block -----------------------*/
+	bool BlockStart();
+	bool BlockHold();
+	void BlockStop();
+
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	void ClosePerfectBlockWindow();
 
 	/* -------------------- Dodge -----------------------*/
+	bool Dodge(const FVector2D& Move = FVector2D::ZeroVector);
+
 	UFUNCTION(BlueprintPure, Category = "Combat")
 	UAnimMontage* GetCurrentDodgeMontage() const { return currentDodgeMont; }
 
+	/* -------------------- Sprint -----------------------*/
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void SprintStop(); // Call this during all action state's "Exit State" function except "Jump". Jump is exempt so the player can keep their speed when jumping
+	
 	/* -------------------- Event Handling -----------------------*/
 	void NotifyHitResult(const FAtkHitData& HitData); // Lets the player know iformaiton about their hit
 	void ReceieveHit(FAtkHitData& HitData); // Handles addtional functionality the player wants when processing a hit
-
-	/* ----------------- Intents ---------------*/
-	FPlayerAtkData* GetPotentialAtkData(const FGameplayTag& ActionTag, const FVector2D& Move); // Searches the active attack data table for valid attacks
-    bool Attack(FPlayerAtkData* AtkData, const FVector2D& Move); // Actually performs the attack (Plays the montage, sets the current attack data, etc.)
-	bool BlockStart();
-	bool BlockHold();
-	void BlockStop();
-	bool Dodge(const FVector2D& Move = FVector2D::ZeroVector);
-
-	UFUNCTION(BlueprintCallable, Category = "Combat")
-	void SprintStop(); // Call this during all action state's "Exit State" function except "Jump". Jump is exempt so the player can keep their speed when jumping
 };

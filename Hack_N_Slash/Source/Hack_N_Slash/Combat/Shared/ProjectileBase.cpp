@@ -2,7 +2,6 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "GameFramework/ProjectileMovementComponent.h"
-#include "../../Interfaces/Damageable.h"
 
 AProjectileBase::AProjectileBase()
 {

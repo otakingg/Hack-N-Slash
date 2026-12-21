@@ -9,9 +9,6 @@
 
 class ICombatant;
 class UCombatantAnimInstance;
-class UCombatResolutionComponent;
-class UCombatTraceComponent;
-class ULocomotionComponent;
 class UStateMachineComponent;
 struct FAtkHitData;
 struct FEnemyAtkData;
@@ -23,12 +20,9 @@ class HACK_N_SLASH_API UEnemyCombatComponent : public UActorComponent
 
 protected:
 	ICombatant* iCombatant = nullptr;
+	UPROPERTY(Transient) APawn* ownerPawn = nullptr;
 	UPROPERTY(Transient) UCombatantAnimInstance* animInst = nullptr;
-	UPROPERTY(Transient) ACharacter* ownerChar = nullptr;
 	UPROPERTY(Transient) UStateMachineComponent* stateMachineComp = nullptr;
-	UPROPERTY(Transient) UCombatResolutionComponent* combatResComp = nullptr;
-	UPROPERTY(Transient) UCombatTraceComponent* traceComp = nullptr;
-	UPROPERTY(Transient) ULocomotionComponent* locoComp = nullptr;
 	
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	bool bDebug = false;
@@ -41,16 +35,13 @@ protected:
 public:
 	UEnemyCombatComponent();
 
-	/* ----------------- Intents ---------------*/
+	/* -------------------- Attack -----------------------*/
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	bool Attack(const FEnemyAtkData& AtkData);
 
+	/* ----------------- Block ---------------*/
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	bool Block();
-
-	/* -------------------- Attack -----------------------*/
-	UFUNCTION(BlueprintCallable, Category = "Combat")
-	void ClearTargetingData(); // Call this in the enemy Attack State's "Exit" function
 
 	/* -------------------- Event Handling -----------------------*/
 	void ReceieveHit(FAtkHitData& HitData); // Handles addtional functionality the enemy wants when processing a hit

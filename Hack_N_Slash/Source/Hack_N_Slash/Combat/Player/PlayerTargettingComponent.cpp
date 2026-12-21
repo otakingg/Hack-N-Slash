@@ -67,6 +67,8 @@ void UPlayerTargettingComponent::SoftTarget(ETargetingStyle TargetingStyle, cons
 {
 	if (!EnsureReferences() || bLockedOn) return;
 
+	ClearCurrentTarget(); // Always clear current target when trying to get a new target
+
 	UWorld* world = GetWorld();
 	if (!world) return;
 
@@ -177,16 +179,11 @@ void UPlayerTargettingComponent::SoftTarget(ETargetingStyle TargetingStyle, cons
 		GEngine->AddOnScreenDebugMessage(-1, 3, FColor::Blue, FString::Printf(TEXT("Best Distance: %f"), bestDistance));
 	}
 
-	if (bestTarget)
+	if (bestTarget && bestTarget != currentTarget)
 	{
-		if (bestTarget != currentTarget)
-		{
-			ClearCurrentTarget();
-			currentTarget = bestTarget;
-			IEnemy::Execute_OnSoftTargetStart(currentTarget);
-		}
+		currentTarget = bestTarget;
+		IEnemy::Execute_OnSoftTargetStart(currentTarget);
 	}
-	else ClearCurrentTarget();
 }
 
 void UPlayerTargettingComponent::ToggleHardTarget()

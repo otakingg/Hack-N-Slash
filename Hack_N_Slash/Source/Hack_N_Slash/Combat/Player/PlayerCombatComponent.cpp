@@ -1,6 +1,5 @@
 #include "PlayerCombatComponent.h"
 #include "GameFramework/Character.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 
 #include "../../Interfaces/Combatant.h"
@@ -52,20 +51,12 @@ bool UPlayerCombatComponent::EnsureReferences()
 		return false;
 	}
 
-    if (!moveComp) moveComp = ownerChar->GetCharacterMovement();
-    if (!moveComp)
-    {
-        UE_LOG(LogTemp, Warning, TEXT("[UPlayerCombatComponent] No CharacterMovementComponent on: %s"), *GetNameSafe(ownerChar));
-        return false;
-    }
-
 	if (!iCombatant) iCombatant = Cast<ICombatant>(ownerChar);
 	if (!iCombatant)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[UPlayerCombatComponent] Owner does not implement ICombatant: %s"), *GetNameSafe(ownerChar));
 		return false;
 	}
-
 
 	if (!inputComp) inputComp = ownerChar->FindComponentByClass<UPlayerInputComponent>();
 	if (!inputComp)
@@ -210,7 +201,7 @@ bool UPlayerCombatComponent::HasHigherAtkPriority(FPlayerAtkData* CurrentChoice,
 	return EvaluatingChoice->bInputDelay && !CurrentChoice->bInputDelay; // Input Delay has next prioirty
 }
 
-FPlayerAtkData* UPlayerCombatComponent::GetPotentialAtkData(const FGameplayTag& ActionTag, const FVector2D& Move)
+FPlayerAtkData* UPlayerCombatComponent::GetAtkDataByContext(const FGameplayTag& ActionTag, const FVector2D& Move)
 {
 	UDataTable* activeAtkDT = atkDataTBs[chakraNatureActive];
 	if (!activeAtkDT) return nullptr;
@@ -384,21 +375,20 @@ bool UPlayerCombatComponent::Dodge(const FVector2D& Move)
 		currentDodgeMont = nullptr;
 		return false;
 	}
-	dodgeRootMovement->OnComplete.AddDynamic(this, &UPlayerCombatComponent::EndDodge);
+	dodgeRootMovement->OnComplete.AddDynamic(this, &UPlayerCombatComponent::DodgeEnd);
 	return true;
 }
 
-void UPlayerCombatComponent::EndDodge(UAsyncRootMovement* RootMovement)
+void UPlayerCombatComponent::DodgeEnd(UAsyncRootMovement* RootMovement)
 {
 	if (!currentDodgeMont || !animInst) return;
 
-	if (bDebug && GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Blue, FString::Printf(TEXT("[PlayerCombat] End Dodge")));
+	if (bDebug && GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Blue, FString::Printf(TEXT("[PlayerCombat] Dodge End")));
 
 	animInst->Montage_JumpToSection("End", currentDodgeMont);
 	animInst->Montage_Resume(currentDodgeMont);
 	currentDodgeMont = nullptr;
 	stateMachineComp->ClearActionState();
-	//if (iCmbtInst && iCmbtInst->HasTag(Tags::StateMachine::Action::Combat::Dodge)) stateMachineComp->ClearActionState();
 	SprintStart();
 }
 

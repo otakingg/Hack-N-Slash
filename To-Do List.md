@@ -2,7 +2,6 @@ To-Do List
 ____________
 
 Bugs
-* Combat: Targeting Comp: Keyboard target switching works even when locked-off
 * Combat: Trace Comp: Occaisionally the current hit data gets cleared unintentioanlly
 
 Overhaul
@@ -12,6 +11,7 @@ Overhaul
 
 Polish
 * Disable ticking for eveything that doesn't need it
+* Player Dodge: Add functionality for on interrupted?
 ------------------------------------------------------
 
 Camera

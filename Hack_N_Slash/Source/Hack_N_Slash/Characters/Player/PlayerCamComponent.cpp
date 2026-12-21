@@ -6,8 +6,9 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 
+#include "../../Interfaces/Combatant.h"
 #include "../../Combat/Player/PlayerTargettingComponent.h"
-#include "../Shared/StateMachineComponent.h"
+#include "../../Utility/Tags.h"
 
 UPlayerCamComponent::UPlayerCamComponent() { PrimaryComponentTick.bCanEverTick = true; }
 
@@ -36,6 +37,9 @@ bool UPlayerCamComponent::EnsureReferences()
 	if (!ownerChar) ownerChar = Cast<ACharacter>(GetOwner());
 	if (!ownerChar) return false;
 
+	if (!iCombatant) iCombatant = Cast<ICombatant>(ownerChar);
+	if (!iCombatant) return false;
+
 	if (!controller) controller = ownerChar->GetController();
 	if (!controller) return false;
 
@@ -49,15 +53,8 @@ bool UPlayerCamComponent::EnsureReferences()
 	if (!springArmComp) return false;
 
 	if (!playerTargettingComp) playerTargettingComp = ownerChar->FindComponentByClass<UPlayerTargettingComponent>();
-	if (!stateMachineComp) stateMachineComp = ownerChar->FindComponentByClass<UStateMachineComponent>();
 
 	return true;
-}
-
-bool UPlayerCamComponent::IsGrounded() const
-{
-	if (stateMachineComp) return stateMachineComp->IsGrounded();
-	else return moveComp && moveComp->IsMovingOnGround();
 }
 
 FVector UPlayerCamComponent::GetActorFocusPoint(const AActor* Actor, float HeightOffset) const
@@ -73,7 +70,7 @@ void UPlayerCamComponent::UpdateLockOnCam(float DeltaTime)
 	AActor* target = playerTargettingComp->GetCurrentTarget();
 	if (!target) return;
 
-	const bool bGrounded = IsGrounded();
+	const bool bGrounded = iCombatant && iCombatant->HasTag(Tags::StateMachine::Movement::Grounded);
 
 	const FVector playerLoc = ownerChar->GetActorLocation();
 	const FVector targetLoc = target->GetActorLocation();
