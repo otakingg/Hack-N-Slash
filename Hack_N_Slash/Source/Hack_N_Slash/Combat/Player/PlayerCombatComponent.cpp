@@ -376,20 +376,25 @@ bool UPlayerCombatComponent::Dodge(const FVector2D& Move)
 		return false;
 	}
 	dodgeRootMovement->OnComplete.AddDynamic(this, &UPlayerCombatComponent::DodgeEnd);
+	dodgeRootMovement->OnInterrupted.AddDynamic(this, &UPlayerCombatComponent::DodgeEnd);
 	return true;
 }
 
 void UPlayerCombatComponent::DodgeEnd(UAsyncRootMovement* RootMovement)
 {
-	if (!currentDodgeMont || !animInst) return;
+	if (!EnsureReferences() || !currentDodgeMont) return;
 
 	if (bDebug && GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Blue, FString::Printf(TEXT("[PlayerCombat] Dodge End")));
 
-	animInst->Montage_JumpToSection("End", currentDodgeMont);
-	animInst->Montage_Resume(currentDodgeMont);
-	currentDodgeMont = nullptr;
-	stateMachineComp->ClearActionState();
-	SprintStart();
+	animInst->Montage_JumpToSection("End", currentDodgeMont);          // Jump to "End" section of dodge montage if it's still active
+	animInst->Montage_Resume(currentDodgeMont);                        // Resume it incase it needs to be resumed
+	currentDodgeMont = nullptr;                                        // Over so null out the current dodge montage
+	if (iCombatant->HasTag(Tags::StateMachine::Action::Combat::Dodge)) // This means dodge finished normally
+	{
+		// Clear action state & start springting when dodge ends nomrally, i.e. not interrupted
+		stateMachineComp->ClearActionState();
+		SprintStart();
+	}
 }
 
 /* -------------------------- Sprint ----------------------------------------*/

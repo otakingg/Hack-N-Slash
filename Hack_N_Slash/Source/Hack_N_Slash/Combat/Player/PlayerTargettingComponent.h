@@ -11,8 +11,6 @@
 // Free Flow Target = Soft Target, just at a greater range
 
 class UCameraComponent;
-class UCharacterMovementComponent;
-class ULocomotionComponent;
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class HACK_N_SLASH_API UPlayerTargettingComponent : public UActorComponent
@@ -20,10 +18,8 @@ class HACK_N_SLASH_API UPlayerTargettingComponent : public UActorComponent
 	GENERATED_BODY()
 
 private:
-	UPROPERTY(Transient) ACharacter* ownerChar = nullptr;
+	UPROPERTY(Transient) APawn* ownerPawn = nullptr;
 	UPROPERTY(Transient) UCameraComponent* camComp = nullptr;
-	UPROPERTY(Transient) UCharacterMovementComponent* moveComp = nullptr;
-	UPROPERTY(Transient) ULocomotionComponent* locoComp = nullptr;
 
 	bool EnsureReferences();
 	AActor* FindBestTarget(const TArray<AActor*>& Targets); // Lock-on to best target

@@ -1,7 +1,5 @@
 #include "PlayerTargettingComponent.h"
 #include "Camera/CameraComponent.h"
-#include "GameFramework/Character.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
 
@@ -33,30 +31,23 @@ void UPlayerTargettingComponent::TickComponent(float DeltaTime, ELevelTick TickT
 	}
 
 	// Can't lock on to target if they're out of range
-	double distance = FVector::Distance(ownerChar->GetActorLocation(), currentTarget->GetActorLocation());
+	double distance = FVector::Distance(ownerPawn->GetActorLocation(), currentTarget->GetActorLocation());
 	if (distance > hardTargetRadius) HardTargetStop();
 }
 
 bool UPlayerTargettingComponent::EnsureReferences()
 {
-    if (!ownerChar) ownerChar = Cast<ACharacter>(GetOwner());
-    if (!ownerChar)
+    if (!ownerPawn) ownerPawn = Cast<APawn>(GetOwner());
+    if (!ownerPawn)
     {
-        UE_LOG(LogTemp, Warning, TEXT("[UPlayerTargettingComponent] Owner isn't an 'ACharacter': %s"), *GetNameSafe(GetOwner()));
+        UE_LOG(LogTemp, Warning, TEXT("[UPlayerTargettingComponent] Owner isn't an 'APawn': %s"), *GetNameSafe(GetOwner()));
         return false;
     }
 
-    if (!moveComp) moveComp = ownerChar->FindComponentByClass<UCharacterMovementComponent>();
-    if (!moveComp)
-    {
-        UE_LOG(LogTemp, Warning, TEXT("[UPlayerTargettingComponent] No CharacterMovementComponent on: %s"), *GetNameSafe(ownerChar));
-        return false;
-    }
-
-	if (!camComp) camComp = ownerChar->FindComponentByClass<UCameraComponent>();
+	if (!camComp) camComp = ownerPawn->FindComponentByClass<UCameraComponent>();
 	if (!camComp)
     {
-        UE_LOG(LogTemp, Warning, TEXT("[UPlayerTargettingComponent] No CameraComponent on: %s"), *GetNameSafe(ownerChar));
+        UE_LOG(LogTemp, Warning, TEXT("[UPlayerTargettingComponent] No CameraComponent on: %s"), *GetNameSafe(ownerPawn));
         return false;
     }
 
@@ -72,7 +63,7 @@ void UPlayerTargettingComponent::SoftTarget(ETargetingStyle TargetingStyle, cons
 	UWorld* world = GetWorld();
 	if (!world) return;
 
-	FVector ownerLoc = ownerChar->GetActorLocation();
+	FVector ownerLoc = ownerPawn->GetActorLocation();
 	TArray<AActor*> Targets = GetEnemiesInRadius(TargettingRadius);
 	float bestDProduct = -1.0f; // Used for alignment targeting
 	float bestDistance = FLT_MAX; // Used for distance targeting
@@ -87,7 +78,7 @@ void UPlayerTargettingComponent::SoftTarget(ETargetingStyle TargetingStyle, cons
 
 		// Make sure nothing is blocking the player's line of sight to the target
 		FHitResult outHit;
-		TArray<AActor*> ignore = {ownerChar};
+		TArray<AActor*> ignore = {ownerPawn};
 		if (bDebug) UKismetSystemLibrary::SphereTraceSingle(world, ownerLoc, targetLoc, 20.0f, UEngineTypes::ConvertToTraceType(ECC_Visibility), false, ignore, EDrawDebugTrace::ForDuration, outHit, true, FLinearColor::Red, FLinearColor::Green, 1.0f);
 		else UKismetSystemLibrary::SphereTraceSingle(world, ownerLoc, targetLoc, 20.0f, UEngineTypes::ConvertToTraceType(ECC_Visibility), false, ignore, EDrawDebugTrace::None, outHit, true, FLinearColor::Red, FLinearColor::Green);
 		if (!outHit.bBlockingHit || outHit.GetActor() != target) continue;
@@ -245,8 +236,8 @@ TArray<AActor*> UPlayerTargettingComponent::GetEnemiesInRadius(float Radius)
     if (!EnsureReferences()) return enemies;
 
 	TArray<FHitResult> outHits;
-	FVector startLoc = ownerChar->GetActorLocation();
-	TArray<AActor*> ignore = {ownerChar};
+	FVector startLoc = ownerPawn->GetActorLocation();
+	TArray<AActor*> ignore = {ownerPawn};
 
 	// Trace through the "Enemy" channel (ECC_GameTraceChannel2)
 	if (bDebug) UKismetSystemLibrary::SphereTraceMulti(GetWorld(), startLoc, startLoc, Radius, UEngineTypes::ConvertToTraceType(ECC_GameTraceChannel2), false, ignore, EDrawDebugTrace::ForDuration, outHits, true, FLinearColor::Red, FLinearColor::Green, 1.0f);
@@ -280,14 +271,14 @@ double UPlayerTargettingComponent::GetDirToTargetAlignment2D(AActor* Target, FVe
 	// Get the dot product of that and the line between the target and the player to see how close they are to pointing in the same direciton
 	// (CR^z * Dir) DOT (Enemy Loc - Player Loc)
 	// Use the normals of the 2 lines as we only care about their directions
-	FRotator playerCR = ownerChar->GetControlRotation(); // Player control rotation
+	FRotator playerCR = ownerPawn->GetControlRotation(); // Player control rotation
 	FRotator playerCRY = FRotator(0.0f, playerCR.Yaw, 0.0f); // Player yaw (z) control rotation
 	FVector playerCRYFwdVec = UKismetMathLibrary::GetForwardVector(playerCRY); // Player control rotation yaw (z) forward vec
 	FVector playerCRYRVec = UKismetMathLibrary::GetRightVector(playerCRY); // Player control rotation yaw (z) right vec
 	FVector worldDirection = playerCRYFwdVec * Dir.Y + playerCRYRVec * Dir.X;
 	FVector worldDirectionNorm = UKismetMathLibrary::Normal(worldDirection);
 
-	FVector playerLoc = ownerChar->GetActorLocation();
+	FVector playerLoc = ownerPawn->GetActorLocation();
 	FVector targetLoc = Target->GetActorLocation();
 	FVector dirToTarget = targetLoc - playerLoc;
 	FVector dirToTargetNorm = UKismetMathLibrary::Normal(dirToTarget);
@@ -308,7 +299,7 @@ AActor* UPlayerTargettingComponent::FindBestTarget(const TArray<AActor*>& Target
 		FHitResult outHit;
 		FVector startLoc = camComp->GetComponentLocation();
 		FVector endLoc = target->GetActorLocation();
-		TArray<AActor*> ignore = {ownerChar};
+		TArray<AActor*> ignore = {ownerPawn};
 
 		// Check for something blocking the player's line of sight to the enemy
 		if (bDebug) UKismetSystemLibrary::SphereTraceSingle(GetWorld(), startLoc, endLoc, 20.0f, UEngineTypes::ConvertToTraceType(ECC_Visibility), false, ignore, EDrawDebugTrace::ForDuration, outHit, true, FLinearColor::Red, FLinearColor::Green, 1.0f);
@@ -341,7 +332,7 @@ AActor* UPlayerTargettingComponent::FindBestTargetToLeft(const TArray<AActor*>& 
         if (!target || target == currentTarget) continue;
 
         const FVector endLoc = target->GetActorLocation();
-        TArray<AActor*> ignore = {ownerChar};
+        TArray<AActor*> ignore = {ownerPawn};
         FHitResult outHit;
 
         if (bDebug) UKismetSystemLibrary::SphereTraceSingle(GetWorld(), startLoc, endLoc, 20.0f, UEngineTypes::ConvertToTraceType(ECC_Visibility), false, ignore, EDrawDebugTrace::ForDuration,outHit, true, FLinearColor::Red, FLinearColor::Green, 1.0f);
@@ -378,7 +369,7 @@ AActor* UPlayerTargettingComponent::FindBestTargetToRight(const TArray<AActor*>&
         if (!target || target == currentTarget) continue;
 
         const FVector endLoc = target->GetActorLocation();
-        TArray<AActor*> ignore = {ownerChar};
+        TArray<AActor*> ignore = {ownerPawn};
         FHitResult outHit;
 
         if (bDebug) UKismetSystemLibrary::SphereTraceSingle(GetWorld(), startLoc, endLoc, 20.0f, UEngineTypes::ConvertToTraceType(ECC_Visibility), false, ignore, EDrawDebugTrace::ForDuration,outHit, true, FLinearColor::Red, FLinearColor::Green, 1.0f);
