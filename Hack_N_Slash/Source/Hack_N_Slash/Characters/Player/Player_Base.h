@@ -10,7 +10,6 @@
 
 class UCharacterMovementComponent;
 class UCombatResolutionComponent;
-class UCombatTraceComponent;
 class ULocomotionComponent;
 class UPlayerCamComponent;
 class UPlayerCombatComponent;
@@ -37,31 +36,28 @@ protected:
 	UPROPERTY(Transient)
 	UCharacterMovementComponent* moveComp = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(Transient)
 	UCombatResolutionComponent* combatResComp;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	UCombatTraceComponent* combatTraceComp;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	ULocomotionComponent* locoComp;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(Transient)
 	UPlayerCamComponent* playerCamComp;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(Transient)
 	UPlayerCombatComponent* combatComp;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	UPlayerInputComponent* inputComp;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	UPlayerTargettingComponent* playerTargettingComp;
+	UPROPERTY(Transient)
+	UPlayerTargettingComponent* playerTargetingComp;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	UStateMachineComponent* stateMachineComp;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(Transient)
 	UStatsComponent* statsComp;
 	
 	virtual void BeginPlay() override;

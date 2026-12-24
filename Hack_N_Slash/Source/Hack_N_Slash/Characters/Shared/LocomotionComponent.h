@@ -36,18 +36,6 @@ protected:
     UPROPERTY(Transient) TArray<UAsyncRootMovement*> asyncRootMotionsAdditive; // Stores all the active root motion sources that are additive
 
 
-
-    UPROPERTY(EditDefaultsOnly, Category="Locomotion|Jump", meta = (ClampMin="0.0"))
-    float jumpZVelocity = 680.0f;
-
-    UPROPERTY(EditDefaultsOnly, Category="Locomotion|Jump", meta = (ClampMin="0.0"))
-    float coyoteSeconds = 0.10f; // The duration of the coyote jump window
-
-    UPROPERTY(VisibleAnywhere, Category="Locomotion|Jump")
-    float lastGroundedTime = -1000.0f; // Safe default far in past
-
-
-
     UPROPERTY(EditAnywhere, Category = "Locomotion|General", meta = (ClampMin = "0.0"))
     float gravity = 1.5f;
 
@@ -68,22 +56,19 @@ protected:
 
 
 
-    UPROPERTY(VisibleAnywhere, Category = "Locomotion|Walking & Falling")
-    TArray<FMoveModifierFloat> walkFallSpeedMaxModifiers;
+    UPROPERTY(EditDefaultsOnly, Category="Locomotion|Jump", meta = (ClampMin = "0.0"))
+    float jumpZVelocity = 680.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category="Locomotion|Jump", meta = (ClampMin = "0.0"))
+    float coyoteSeconds = 0.10f; // The duration of the coyote jump window
+
+    UPROPERTY(VisibleAnywhere, Category="Locomotion|Jump")
+    float lastGroundedTime = -1000.0f; // Safe default far in past
 
 
 
-    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking", meta = (ClampMin = "0.0"))
-    float walkSpeedMax = 800.0f;
-
-    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking", meta = (ClampMin = "0.0"))
-    float groundFriction = 10.0f;
- 
-    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking", meta = (ClampMin = "0.0"))
-    float walkingBrakingDeceleration = 5200.0f;
-
-    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking")
-    FRotator walkingRotationRate = FRotator(0.f, 720.0f, 0.0f);
+    UPROPERTY(VisibleAnywhere, Category = "Locomotion|Falling & Walking")
+    TArray<FMoveModifierFloat> fallWalkSpeedMaxModifiers;
 
 
 
@@ -116,6 +101,20 @@ protected:
     UPROPERTY(EditAnywhere, Category = "Locomotion|Flying")
     FRotator flyingRotationRate = FRotator(0.f, 720.0f, 0.0f);
 
+
+
+    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking", meta = (ClampMin = "0.0"))
+    float walkSpeedMax = 800.0f;
+
+    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking", meta = (ClampMin = "0.0"))
+    float groundFriction = 10.0f;
+ 
+    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking", meta = (ClampMin = "0.0"))
+    float walkingBrakingDeceleration = 5200.0f;
+
+    UPROPERTY(EditAnywhere, Category = "Locomotion|Walking")
+    FRotator walkingRotationRate = FRotator(0.f, 720.0f, 0.0f);
+
     virtual void BeginPlay() override;
     
     bool EnsureReferences();
@@ -147,16 +146,16 @@ public:
     }
     
     UFUNCTION(BlueprintCallable, Category = "Locomotion")
-    void AddModifierWalkFallSpeedMax(const FMoveModifierFloat& Modifier)
+    void AddModifierFallWalkSpeedMax(const FMoveModifierFloat& Modifier)
     {
-        walkFallSpeedMaxModifiers.Add(Modifier);
+        fallWalkSpeedMaxModifiers.Add(Modifier);
         RefreshMovementStats();
     }
 
     UFUNCTION(BlueprintCallable, Category = "Locomotion")
-    void RemoveModifierWalkFallSpeedMax(const FMoveModifierFloat& Modifier)
+    void RemoveModifierFallWalkSpeedMax(const FMoveModifierFloat& Modifier)
     {
-        if (walkFallSpeedMaxModifiers.Remove(Modifier) > 0) RefreshMovementStats();
+        if (fallWalkSpeedMaxModifiers.Remove(Modifier) > 0) RefreshMovementStats();
     }
 
     UFUNCTION(BlueprintCallable, Category = "Locomotion")

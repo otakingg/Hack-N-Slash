@@ -10,10 +10,8 @@
 #include "EnemyBase.generated.h"
 
 class APlayer_Base;
-class UCapsuleComponent;
 class UCharacterMovementComponent;
 class UCombatResolutionComponent;
-class UCombatTraceComponent;
 class UEnemyBrainComponent;
 class UEnemyCombatComponent;
 class ULocomotionComponent;
@@ -38,19 +36,17 @@ protected:
     UPROPERTY(VisibleAnywhere, Category = "Enemy")
 	TMap<FGameplayTag, int32> gameplayTags; // Gameplay tags are stored as an integer map so we can have duplicates
 
-	UPROPERTY(Transient) UCharacterMovementComponent* moveComp = nullptr;
+	UPROPERTY(Transient)
+	UCharacterMovementComponent* moveComp = nullptr;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	UEnemyBrainComponent* brainComp;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(Transient)
 	UEnemyCombatComponent* combatComp;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(Transient)
 	UCombatResolutionComponent* combatResComp;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	UCombatTraceComponent* combatTraceComp;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	ULocomotionComponent* locoComp;
@@ -58,7 +54,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	UStateMachineComponent* stateMachineComp;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(Transient)
 	UStatsComponent* statsComp;
 
 	virtual void BeginPlay() override; // Called when the game starts or when spawned

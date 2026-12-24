@@ -21,7 +21,7 @@ struct FMoveModifierFloat
 	int32 priority = 0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	float value = 1.5f;
+	float value = 0.0f;
 
 	bool operator==(const FMoveModifierFloat& Other) const { return ID == Other.ID; }
 };

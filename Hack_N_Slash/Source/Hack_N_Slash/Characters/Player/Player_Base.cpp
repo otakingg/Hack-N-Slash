@@ -5,7 +5,6 @@
 #include "GameFramework/SpringArmComponent.h"
 
 #include "../Combat/Shared/CombatResolutionComponent.h"
-#include "../Combat/Shared/CombatTraceComponent.h"
 #include "../Structs/FAtkHitData.h"
 #include "../Shared/LocomotionComponent.h"
 #include "PlayerCamComponent.h"
@@ -20,20 +19,20 @@ APlayer_Base::APlayer_Base()
 {
 	PrimaryActorTick.bCanEverTick = false;
 
-	combatComp = CreateDefaultSubobject<UPlayerCombatComponent>(TEXT("Combat"));
-	combatResComp = CreateDefaultSubobject<UCombatResolutionComponent>(TEXT("Combat Resolution"));
-	combatTraceComp = CreateDefaultSubobject<UCombatTraceComponent>(TEXT("Combat Trace"));
 	inputComp = CreateDefaultSubobject<UPlayerInputComponent>(TEXT("Player Input"));
 	locoComp = CreateDefaultSubobject<ULocomotionComponent>(TEXT("Locomotion"));
-	playerCamComp = CreateDefaultSubobject<UPlayerCamComponent>(TEXT("Player Camera"));
-	playerTargettingComp = CreateDefaultSubobject<UPlayerTargettingComponent>(TEXT("Player Targetting"));
 	stateMachineComp = CreateDefaultSubobject<UStateMachineComponent>(TEXT("State Machine"));
-	statsComp = CreateDefaultSubobject<UStatsComponent>(TEXT("Stats"));
 }
 
 void APlayer_Base::BeginPlay()
 {
 	Super::BeginPlay();
+
+	combatComp = GetComponentByClass<UPlayerCombatComponent>();
+	combatResComp = GetComponentByClass<UCombatResolutionComponent>();
+	playerCamComp = GetComponentByClass<UPlayerCamComponent>();
+	playerTargetingComp = GetComponentByClass<UPlayerTargettingComponent>();
+	statsComp = GetComponentByClass<UStatsComponent>();
 
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationRoll = false;
@@ -152,7 +151,7 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 		else if (stateMachineComp)      stateMachineComp->ClearActionState();
 	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpRelease) && locoComp)                locoComp->JumpStop();
-	else if (Action.MatchesTagExact(Tags::PlayerAction::LockOnOffStart) && playerTargettingComp) playerTargettingComp->ToggleHardTarget();
+	else if (Action.MatchesTagExact(Tags::PlayerAction::LockOnOffStart) && playerTargetingComp)  playerTargetingComp->ToggleHardTarget();
 	else if (Action.MatchesTagExact(Tags::PlayerAction::LookMouse) && playerCamComp)             playerCamComp->AddLookMouseInput(Look);
 	else if (Action.MatchesTagExact(Tags::PlayerAction::LookStick) && playerCamComp)             playerCamComp->AddLookStickInput(Look);
 	else if (Action.MatchesTagExact(Tags::PlayerAction::Move))
@@ -214,11 +213,11 @@ void APlayer_Base::TryBufferedAction(const FGameplayTag Action, const FVector2D 
 	if (bSuccess) inputComp->ClearActionBuffer();
 }
 
-void APlayer_Base::SwitchTarget(float Yaw) { if (playerTargettingComp) playerTargettingComp->HardTargetStart(Yaw); }
+void APlayer_Base::SwitchTarget(float Yaw) { if (playerTargetingComp) playerTargetingComp->HardTargetStart(Yaw); }
 
 void APlayer_Base::HandleActorDeath(AActor* Actor)
 {
-	if (playerTargettingComp && playerTargettingComp->GetCurrentTarget() == Actor) playerTargettingComp->HardTargetStop();
+	if (playerTargetingComp && playerTargetingComp->GetCurrentTarget() == Actor) playerTargetingComp->HardTargetStop();
 }
 
 /************************************ Combatant Interface Functions *************************************/
@@ -297,8 +296,8 @@ bool APlayer_Base::HasAllTags(const TArray<FGameplayTag>& TagArray, bool bExact)
 	return true;
 }
 
-AActor* APlayer_Base::GetCurrentTarget() const { return playerTargettingComp ? playerTargettingComp->GetCurrentTarget() : nullptr; }
-bool APlayer_Base::GetLockedOn() const { return playerTargettingComp ? playerTargettingComp->GetLockedOn() : false; }
+AActor* APlayer_Base::GetCurrentTarget() const { return playerTargetingComp ? playerTargetingComp->GetCurrentTarget() : nullptr; }
+bool APlayer_Base::GetLockedOn() const { return playerTargetingComp ? playerTargetingComp->GetLockedOn() : false; }
 
 /************************************ Damageable Interface Functions ********************************/
 bool APlayer_Base::IsAlive() const { return statsComp ? statsComp->IsAlive() : false; }
@@ -307,6 +306,8 @@ void APlayer_Base::NotifyHitResult(const FAtkHitData& HitData) { if (combatComp)
 
 void APlayer_Base::ReceiveHit(FAtkHitData& HitData)
 {
+	HitData.resolvedReaction = EHitReaction::None; // Ensure the reaction always starts with no chosen hit reaction
+
 	if (!IsAlive()) return;
 
 	ICombatant* iCombatantAtker = Cast<ICombatant>(HitData.attacker);
@@ -317,22 +318,16 @@ void APlayer_Base::ReceiveHit(FAtkHitData& HitData)
 		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Blue, FString::Printf(TEXT("[%s] Received Hit from %s"), *GetName(), *GetNameSafe(HitData.attacker)));
 		UE_LOG(LogTemp, Warning, TEXT("ReceiveHit CALLED on %s by %s"), *GetName(), *GetNameSafe(HitData.attacker));
 	}
-	
-	const bool bHasCombatRes = combatResComp != nullptr;
-	const bool bHasCombatComp = combatComp != nullptr;
-	const bool bHasStateMachine = stateMachineComp != nullptr;
-	const bool bHasStats = statsComp != nullptr;
-	HitData.resolvedReaction = EHitReaction::None;
 
-	// --- Custom Hit Logic ---
-	if (bHasCombatComp) combatComp->ReceieveHit(HitData);
+	// --- Player Combat Hit Logic ---
+	if (combatComp) combatComp->ReceieveHit(HitData);
 
 	// --- Apply Damage ---
-	if (bHasStats) HitData.dmgDealt = statsComp->ApplyDamage(HitData.dmg, HitData.penetration);
+	if (statsComp) HitData.dmgDealt = statsComp->ApplyDamage(HitData.dmg, HitData.penetration);
 	if (!IsAlive()) HitData.bKilled = true;
 	
-	// --- Standard Hit Reaction Logic ---
-	if (bHasCombatRes) combatResComp->RecieveHit(HitData);
+	// --- Combat Resolution Hit Logic ---
+	if (combatResComp) combatResComp->RecieveHit(HitData);
 
 	if (bDebug)
 	{
@@ -342,8 +337,8 @@ void APlayer_Base::ReceiveHit(FAtkHitData& HitData)
 		UE_LOG(LogTemp, Display, TEXT("[%s] HitData.resolvedReaction = %s"), *GetName(), *reactionName);
 	}
 
-	// --- State Machine ---
-	if (bHasStateMachine) stateMachineComp->HandleReceiveHit(HitData);
+	// --- State Machine Hit Logic ---
+	if (stateMachineComp) stateMachineComp->HandleReceiveHit(HitData);
 
 	OnHit.Broadcast(HitData);
 }

@@ -171,10 +171,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Combat|Dodge", meta = (EditCondition = "VelocityOnFinishMode == ERootMotionFinishVelocityMode::ClampVelocity", EditConditionHides, ClampMin = 0, ToolTip = "Clamp value to use after movement finishes in Clamp mode. Ignored otherwise"))
     float clampVelocityOnFinish = 0.0f;
 
-
-
+	/* -------------------- Sprint -----------------------*/
 	UPROPERTY(EditDefaultsOnly, Category = "Combat|Sprint")
-	FMoveModifierFloat sprintWalkFallSpeedModifier;
+	FMoveModifierFloat sprintFallWalkSpeedModifier;
 
 	virtual void BeginPlay() override;
 	//virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;

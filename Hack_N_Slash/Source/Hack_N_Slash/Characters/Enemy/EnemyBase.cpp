@@ -3,7 +3,6 @@
 #include "Kismet/GameplayStatics.h"
 
 #include "../Combat/Shared/CombatResolutionComponent.h"
-#include "../Combat/Shared/CombatTraceComponent.h"
 #include "EnemyBrainComponent.h"
 #include "../../Combat/Enemy/EnemyCombatComponent.h"
 #include "../Structs/FAtkHitData.h"
@@ -17,17 +16,17 @@ AEnemyBase::AEnemyBase()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	brainComp = CreateDefaultSubobject<UEnemyBrainComponent>(TEXT("Enemy Brain"));
-	combatComp = CreateDefaultSubobject<UEnemyCombatComponent>(TEXT("Combat"));
-	combatResComp = CreateDefaultSubobject<UCombatResolutionComponent>(TEXT("Combat Resolution"));
-	combatTraceComp = CreateDefaultSubobject<UCombatTraceComponent>(TEXT("Combat Trace"));
 	locoComp = CreateDefaultSubobject<ULocomotionComponent>(TEXT("Locomotion"));
 	stateMachineComp = CreateDefaultSubobject<UStateMachineComponent>(TEXT("State Machine"));
-	statsComp = CreateDefaultSubobject<UStatsComponent>(TEXT("Stats"));
 }
 
 void AEnemyBase::BeginPlay()
 {
 	Super::BeginPlay();
+
+	combatComp = GetComponentByClass<UEnemyCombatComponent>();
+	combatResComp = GetComponentByClass<UCombatResolutionComponent>();
+	statsComp = GetComponentByClass<UStatsComponent>();
 	
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationRoll = false;
@@ -127,6 +126,8 @@ bool AEnemyBase::IsAlive() const { return statsComp ? statsComp->IsAlive() : fal
 
 void AEnemyBase::ReceiveHit(FAtkHitData& HitData)
 {
+	HitData.resolvedReaction = EHitReaction::None;
+
 	if (!IsAlive()) return;
 
 	ICombatant* iCombatantAtker = Cast<ICombatant>(HitData.attacker);
@@ -137,22 +138,17 @@ void AEnemyBase::ReceiveHit(FAtkHitData& HitData)
 		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Blue, FString::Printf(TEXT("[%s] Received Hit from %s"), *GetName(), *GetNameSafe(HitData.attacker)));
 		UE_LOG(LogTemp, Warning, TEXT("ReceiveHit CALLED on %s by %s"), *GetName(), *GetNameSafe(HitData.attacker));
 	}
+	
+	const bool bHasBrain = brainComp != nullptr;
 
-	const bool bHasBrainComp = brainComp != nullptr;
-	const bool bHasCombatComp = combatComp != nullptr;
-	const bool bHasCombatRes = combatResComp != nullptr;
-	const bool bHasStateMachine = stateMachineComp != nullptr;
-	const bool bHasStats = statsComp != nullptr;
-	HitData.resolvedReaction = EHitReaction::None;
+	// --- Enemy Brain Pre Hit ---
+	if (bHasBrain) brainComp->HandleReceiveHitPre(HitData);
 
-	// --- AI Brain Pre Hit ---
-	if (bHasBrainComp) brainComp->HandleReceiveHitPre(HitData);
-
-	// --- Custom Hit Logic ---
-	if (bHasCombatComp) combatComp->ReceieveHit(HitData);
+	// --- Enemy Combat Hit Logic ---
+	if (combatComp) combatComp->ReceieveHit(HitData);
 
 	// --- Apply Damage ---
-	if (bHasStats)
+	if (statsComp)
 	{
 		HitData.dmgDealt = statsComp->ApplyDamage(HitData.dmg, HitData.penetration);
 		if (!IsAlive())
@@ -163,14 +159,14 @@ void AEnemyBase::ReceiveHit(FAtkHitData& HitData)
 		}
 	}
 	
-	// --- Standard Hit Reaction Logic ---
-	if (bHasCombatRes) combatResComp->RecieveHit(HitData);
+	// --- Combat Resolution Hit Logic ---
+	if (combatResComp) combatResComp->RecieveHit(HitData);
 
-	// --- State Machine ---
-	if (bHasStateMachine) stateMachineComp->HandleReceiveHit(HitData);
+	// --- State Machine Hit Logic ---
+	if (stateMachineComp) stateMachineComp->HandleReceiveHit(HitData);
 
-	// --- AI Brain Post Hit ---
-	if (bHasBrainComp) brainComp->HandleReceiveHitPost(HitData);
+	// --- Enemy Brain Post Hit ---
+	if (bHasBrain) brainComp->HandleReceiveHitPost(HitData);
 
 	if (bDebug)
 	{

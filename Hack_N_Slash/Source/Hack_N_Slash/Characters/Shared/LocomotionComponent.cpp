@@ -1,7 +1,6 @@
 #include "LocomotionComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "MotionWarpingComponent.h"
 
@@ -52,8 +51,8 @@ bool ULocomotionComponent::EnsureReferences()
 		return false;
 	}
 
-    if (!motionWarpComp) motionWarpComp = ownerChar->FindComponentByClass<UMotionWarpingComponent>();
     if (!animInst) if (USkeletalMeshComponent* skeletalMeshComp = ownerChar->GetMesh()) animInst = Cast<UCombatantAnimInstance>(skeletalMeshComp->GetAnimInstance());
+    if (!motionWarpComp) motionWarpComp = ownerChar->FindComponentByClass<UMotionWarpingComponent>();
 
     return true;
 }
@@ -126,7 +125,7 @@ void ULocomotionComponent::RefreshMovementStats()
         /* code */
     }
 
-    for (const FMoveModifierFloat& modifier : walkFallSpeedMaxModifiers)
+    for (const FMoveModifierFloat& modifier : fallWalkSpeedMaxModifiers)
     {
         if (modifier.priority > highestPriority)
         {
