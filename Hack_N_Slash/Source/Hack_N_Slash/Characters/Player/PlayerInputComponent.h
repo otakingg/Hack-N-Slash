@@ -48,7 +48,7 @@ protected:
 	ICombatant* iCombatant = nullptr;
 	FTimerHandle TH_Buffer;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Input")
+	UPROPERTY(VisibleAnywhere, Category = "Input")
 	FVector2D moveInput = FVector2D::ZeroVector;
 
 	UPROPERTY(EditAnywhere, Category = "Input|Buffer", meta = (ToolTip = "How often the system attempts buffered inputs"))

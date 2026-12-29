@@ -18,7 +18,7 @@ float UStatsComponent::GetStatPercentage(EStat Current, EStat Max) const
 	float current = GetStat(Current);
 	float max = GetStat(Max);
 
-	if (current <= 0.0f || max <= 0.0f) return 0.0f;
+	if (current <= 0 || max <= 0) return 0;
 	else return current / max;
 }
 
@@ -27,25 +27,25 @@ void UStatsComponent::SetStat(EStat Stat, float Value) { if (stats.Contains(Stat
 /* -------------------------- Damage Application -------------------------- */
 float UStatsComponent::ApplyDamage(float Damage, float Penetration)
 {
-    if (iCombatant && iCombatant->HasTag(Tags::Status::DamageImmune) || GetStat(EStat::Health) <= 0.0f || GetStat(EStat::HealthMax) <= 0.0f) return 0.0f;
+    if (iCombatant && iCombatant->HasTag(Tags::Status::DamageImmune) || GetStat(EStat::Health) <= 0 || GetStat(EStat::HealthMax) <= 0) return 0;
 
 	float prevPercent = GetStat(EStat::Health) / GetStat(EStat::HealthMax);
 
     // Apply health damage
-	Damage = FMath::Clamp(Damage, 0.0f, FLT_MAX);
-	Penetration = FMath::Clamp(Penetration, 0.0f, 1.0f);
+	Damage = FMath::Clamp(Damage, 0, FLT_MAX);
+	Penetration = FMath::Clamp(Penetration, 0, 1);
 	
 	float defense = GetStat(EStat::Defense);
-	float effectiveDefense = defense > 0.0f ? defense - (defense * Penetration) : 0.0f; // Apply penetration
+	float effectiveDefense = defense > 0 ? defense - (defense * Penetration) : 0; // Apply penetration
 
 	Damage *= (100.0f / (100.0f + effectiveDefense)); // Diminishing returns formula
-	stats[EStat::Health] = FMath::Clamp(stats[EStat::Health] - Damage, 0.0f, stats[EStat::HealthMax]);
+	stats[EStat::Health] = FMath::Clamp(stats[EStat::Health] - Damage, 0, stats[EStat::HealthMax]);
 
 	float newPercent = GetStat(EStat::Health) / GetStat(EStat::HealthMax);
 
 	// Events
     OnHealthUpdate.Broadcast(newPercent, prevPercent);
-    if (stats[EStat::Health] <= 0.f) OnZeroHealth.Broadcast();
+    if (stats[EStat::Health] <= 0) OnZeroHealth.Broadcast();
 	return Damage;
 }
 
@@ -55,12 +55,12 @@ void UStatsComponent::AddToCurrentHealth(float Num)
 	float health = GetStat(EStat::Health);
 	float maxHealth = GetStat(EStat::HealthMax);
 
-	if (health < 0.0f || maxHealth <= 0.0f) return;
+	if (health < 0 || maxHealth <= 0) return;
 
 	float prevPercent = health / maxHealth;
 
 	float newHealth = health + Num;
-	newHealth = FMath::Clamp(newHealth, 0.0f, maxHealth);
+	newHealth = FMath::Clamp(newHealth, 0, maxHealth);
 	stats[EStat::Health] = newHealth;
 
 	float newPercent = newHealth / maxHealth;

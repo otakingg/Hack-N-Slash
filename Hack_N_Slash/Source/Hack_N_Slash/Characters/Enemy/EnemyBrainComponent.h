@@ -76,6 +76,9 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "Brain")
     float decisionInterval = 0.2f;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Brain", meta = (ClampMin = "0", ToolTip = "How much of a threat is this enemy to the player? Used by the Combat director's token system"))
+    int32 tokens = 0;
+
 
     UPROPERTY(VisibleAnywhere, Category = "Brain|Cooldown", meta = (ClampMin = 0))
     int32 atkCooldown = 0;
