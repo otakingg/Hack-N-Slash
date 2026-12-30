@@ -17,7 +17,6 @@ Camera
 Combat
 * Animation Pairs: Player multiple animations at once
     * EX: Executions
-* Fight Director
 * Player Parry
 * Player Perfect Dodge
 

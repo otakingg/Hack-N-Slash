@@ -4,6 +4,7 @@
 void UCombatDirector::Deinitialize()
 {
     if (UWorld* world = GetWorld()) world->GetTimerManager().ClearTimer(TH_AtkRequest);
+    engagedEnemies.Empty();
     Super::Deinitialize();
 }
 
@@ -45,13 +46,16 @@ void UCombatDirector::ReserveAttack(int32 Threat, int32 Tokens, EAtkType AtkType
     const int32 atkTypeTokensCount = tokensAtkTypesCount.FindRef(AtkType);
     if (atkTypeTokensCount >= 0) tokensAtkTypesCount.FindOrAdd(AtkType) = atkTypeTokensCount - Tokens;
 
-    if (UWorld* world = GetWorld())
+    if (engagedEnemies.Num() > cooldownAtkThreshold) // Only try and go on cooldown if there enough enemies engaged in combat
     {
-        const int32 cooldown = FMath::RandRange(atkRequestCooldownMin, atkRequestCooldownMax);
-        if (cooldown > 0)
+        if (UWorld* world = GetWorld())
         {
-            bOnCooldownAtk = true;
-            world->GetTimerManager().SetTimer(TH_AtkRequest, this, &UCombatDirector::EndCooldownAtkRequest, cooldown, false);
+            const int32 cooldown = FMath::RandRange(atkRequestCooldownMin, atkRequestCooldownMax);
+            if (cooldown > 0)
+            {
+                bOnCooldownAtk = true;
+                world->GetTimerManager().SetTimer(TH_AtkRequest, this, &UCombatDirector::EndCooldownAtkRequest, cooldown, false);
+            }
         }
     }
 }

@@ -73,6 +73,9 @@ protected:
     UPROPERTY(VisibleAnywhere, Category = "Brain")
     bool bActive = true;
 
+    UPROPERTY(EditAnywhere, Category = "Brain", meta = (ToolTip = "Can this enemy forget their target via the perception component?"))
+    bool bCanForget = false;
+
     UPROPERTY(EditDefaultsOnly, Category = "Brain")
     float decisionInterval = 0.2f;
 

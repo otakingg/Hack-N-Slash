@@ -1,5 +1,6 @@
 #include "EnemyBrainComponent.h"
 #include "../../Interfaces/Combatant.h"
+#include "CombatDirector.h"
 #include "../../Controllers/EnemyController.h"
 #include "Sequences/EnemSeqProactive.h"
 #include "Sequences/EnemSeqReactive.h"
@@ -62,7 +63,14 @@ void UEnemyBrainComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
         controller->OnMoveCompletedDel.RemoveAll(this);
     }
 
-    if (UWorld* world = GetWorld()) world->GetTimerManager().ClearAllTimersForObject(this);
+    if (UWorld* world = GetWorld())
+    {
+        world->GetTimerManager().ClearAllTimersForObject(this);
+
+        // Unregister the enemy with the combat director
+        UCombatDirector* combatDirector = world->GetSubsystem<UCombatDirector>();
+        combatDirector->UnregisterEnemy(owner);
+    }
     
     Super::EndPlay(EndPlayReason);
 }
@@ -399,12 +407,20 @@ void UEnemyBrainComponent::RemoveActiveSequence() { if (activeSequence) activeSe
 
 void UEnemyBrainComponent::HandleSensedSight(AActor* Seen)
 {
-    if (!bActive || !EnsureReferences() || !Seen || blackboard.bForgotTarget) return;
+    if (!bActive || !EnsureReferences() || blackboard.bForgotTarget || !Seen) return;
 
+    // If the seen actor is part of the same team as this enemy, don't react
     ICombatant* iCombatantSeen = Cast<ICombatant>(Seen);
     if (!iCombatantSeen || iCombatantSeen->GetTeamID() == iCombatant->GetTeamID()) return;
 
-    if (bTryStartOnCooldownFlag) // If this is the 1st engagement, try to start the cooldown timers for every sequence that wants to start on cooldown
+    UWorld* world = GetWorld();
+    if (!world) return;
+
+    // Register the enemy with the combat director
+    UCombatDirector* combatDirector = world->GetSubsystem<UCombatDirector>();
+    combatDirector->RegisterEnemy(owner);
+
+    if (bTryStartOnCooldownFlag) // Try to start the cooldown timers for every sequence that wants to start on cooldown
     {
         for (UEnemSeqProactive* sequence : proactiveSequenceInstances)
         {
@@ -418,17 +434,14 @@ void UEnemyBrainComponent::HandleSensedSight(AActor* Seen)
         bTryStartOnCooldownFlag = false;
     }
 
-    if (UWorld* world = GetWorld()) world->GetTimerManager().ClearTimer(TH_ForgetTarget);
-
+    world->GetTimerManager().ClearTimer(TH_ForgetTarget);
     blackboard.TargetActor = Seen;
-    blackboard.LastKnownLocation = Seen->GetActorLocation();
-
     if (activeSequence) activeSequence->HandleSensedSight(Seen);
 }
 
 void UEnemyBrainComponent::HandleLostSight(AActor* Lost)
 {
-    if (!bActive || !Lost || blackboard.TargetActor != Lost || blackboard.bForgotTarget || !EnsureReferences()) return;
+    if (!bActive || !EnsureReferences() || blackboard.bForgotTarget || !Lost || blackboard.TargetActor != Lost) return;
 
     blackboard.LastKnownLocation = Lost->GetActorLocation();
     if (UWorld* world = GetWorld()) world->GetTimerManager().SetTimer(TH_ForgetTarget, this, &UEnemyBrainComponent::HandleForgetSeenTarget, forgetSeenActorGracePeriod, false);
@@ -438,7 +451,18 @@ void UEnemyBrainComponent::HandleLostSight(AActor* Lost)
 
 void UEnemyBrainComponent::HandleForgetSeenTarget()
 {
-    if (!bActive || !blackboard.TargetActor || !EnsureReferences()) return;
+    if (!bActive || !EnsureReferences() || !bCanForget || !blackboard.TargetActor) return;
+
+    blackboard.bForgotTarget = true;
+    bTryStartOnCooldownFlag = true;
+
+    if (UWorld* world = GetWorld())
+    {
+        // Unregister the enemy with the combat director
+        UCombatDirector* combatDirector = world->GetSubsystem<UCombatDirector>();
+        combatDirector->UnregisterEnemy(owner);
+    }
+
     if (activeSequence) activeSequence->HandleForgetSeenTarget(blackboard.TargetActor);
 }
 
@@ -486,11 +510,19 @@ void UEnemyBrainComponent::HandleReceiveHitPre(FAtkHitData& HitData)
 
 void UEnemyBrainComponent::HandleReceiveHitPost(const FAtkHitData& HitData)
 {
+    UWorld* world = GetWorld();
+    if (HitData.bKilled && world)
+    {
+        // Unregister the enemy with the combat director
+        UCombatDirector* combatDirector = world->GetSubsystem<UCombatDirector>();
+        combatDirector->UnregisterEnemy(owner);
+    }
+
     if (!bActive || blackboard.bForgotTarget || !EnsureReferences()) return;
 
     blackboard.LastDamageSource = HitData.attacker;
     if (CountsAsHit(HitData)) ++blackboard.RecentHits; // Update recent hits count
-    if (UWorld* world = GetWorld())
+    if (world)
     {
         lastHitTime = world->GetTimeSeconds(); // Mark last hit time to now
         SetComponentTickEnabled(true); // Enable ticking so that the recent hits can be reset after a delay

@@ -18,10 +18,16 @@ class COMBATMANAGER_API UCombatDirector : public UWorldSubsystem
 	GENERATED_BODY()
 
 protected:
+	UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "All enemies currently engaged in combat"))
+	TArray<AActor*> engagedEnemies;
+
 	FTimerHandle TH_AtkRequest;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Is the combat director curretly allowing attacks?"))
 	bool bOnCooldownAtk = false;
+
+	UPROPERTY(BlueprintReadWrite, Category = "Combat Director", meta = (ToolTip = "Atk cooldown can only occur if there are more enemies than this engaged in combat"))
+	int32 cooldownAtkThreshold = 2;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Max amount of time to wait before allowing attacks"))
 	int32 atkRequestCooldownMax = 0;
@@ -55,6 +61,13 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Combat Director")
 	void LoadSettings(UCombatDifficultyData* Settings);
+
+
+	UFUNCTION(BlueprintCallable, Category = "Combat Director", meta = (ToolTip = "Call this if 'CanAttackMelee' returns true"))
+	void RegisterEnemy(AActor* Enemy) { if (Enemy) engagedEnemies.AddUnique(Enemy); }
+
+	UFUNCTION(BlueprintCallable, Category = "Combat Director", meta = (ToolTip = "Call this if 'CanAttackMelee' returns true"))
+	void UnregisterEnemy(AActor* Enemy) { if (Enemy) engagedEnemies.Remove(Enemy); }
 
 
 	UFUNCTION(BlueprintPure, Category = "Combat Director")

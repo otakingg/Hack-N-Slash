@@ -23,7 +23,8 @@ public class Hack_N_Slash : ModuleRules
 			"NavigationSystem",
 			"MotionWarping",
 			"Niagara",
-			"RootMovement"
+			"RootMovement",
+			"CombatManager"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });

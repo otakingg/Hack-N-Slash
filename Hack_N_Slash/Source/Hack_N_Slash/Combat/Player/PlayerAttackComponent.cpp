@@ -210,6 +210,8 @@ FPlayerAtkData UPlayerAttackComponent::GetAtkData_BP(const FName& ID, const FStr
 
 void UPlayerAttackComponent::NotifyHitResult(const FAtkHitData& HitData)
 {
-	if (!chakraComp || !currentAtkData || currentAtkData->chakraCost > 0 || HitData.resolvedReaction == EHitReaction::None || HitData.resolvedReaction == EHitReaction::Nullify || HitData.resolvedReaction == EHitReaction::BlockHit || HitData.resolvedReaction == EHitReaction::Counter) return;
+	if (!chakraComp || !currentAtkData || currentAtkData->chakraCost > 0 ||
+		HitData.resolvedReaction == EHitReaction::None || HitData.resolvedReaction == EHitReaction::Nullify
+		|| HitData.resolvedReaction == EHitReaction::BlockHit || HitData.resolvedReaction == EHitReaction::BlockBreak || HitData.resolvedReaction == EHitReaction::Counter) return;
 	chakraComp->UpdateChakraMeterPercent(chakraRefund);
 }
