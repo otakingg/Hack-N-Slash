@@ -13,50 +13,37 @@ void UCombatDirector::LoadSettings(UCombatDifficultyData* Settings)
 
     atkRequestCooldownMax = Settings->atkRequestCooldownMax;
     atkRequestCooldownMin = Settings->atkRequestCooldownMin;
-    tokensAtkMelee = Settings->tokensAtkMelee;
-    tokensAtkMeleeCount = tokensAtkMelee;
-    tokensAtkRange = Settings->tokensAtkRange;
-    tokensAtkRangeCount = tokensAtkRange;
     threatCapacity = Settings->threatCapacity;
     threatCapacityCount = threatCapacity;
+    tokensAtk = Settings->tokensAtk;
+    tokensAtkCount = tokensAtk;
+    tokensAtkTypes = Settings->tokensAtkTypes;
+    tokensAtkTypesCount = tokensAtkTypes;
 }
 
-bool UCombatDirector::CanAttackMelee(int32 Threat, int32 Tokens) const { return !bOnCooldownAtk && Threat > 0 && Threat <= threatCapacityCount && Tokens > 0 && Tokens <= tokensAtkMeleeCount; }
-bool UCombatDirector::CanAttackRange(int32 Threat, int32 Tokens) const { return !bOnCooldownAtk && Threat > 0 && Threat <= threatCapacityCount && Tokens > 0 && Tokens <= tokensAtkRangeCount; }
+bool UCombatDirector::CanAttack(int32 Threat, int32 Tokens, EAtkType AtkType) const { return !bOnCooldownAtk && Threat > 0 && Threat <= threatCapacityCount && Tokens > 0 && Tokens <= tokensAtkCount && Tokens <= tokensAtkTypesCount.FindRef(AtkType); }
 
-void UCombatDirector::ReleaseAttackMelee(int32 Threat, int32 Tokens)
+void UCombatDirector::ReleaseAttack(int32 Threat, int32 Tokens, EAtkType AtkType)
 {
     threatCapacityCount = FMath::Clamp(threatCapacityCount + Threat, 0, threatCapacity);
-    tokensAtkMeleeCount = FMath::Clamp(tokensAtkMeleeCount + Tokens, 0, tokensAtkMelee);
+    tokensAtkCount      = FMath::Clamp(tokensAtkCount + Tokens, 0, tokensAtk);
+
+    const int32 currentTypeTokens = tokensAtkTypesCount.FindRef(AtkType);
+    const int32 maxTypeTokens = tokensAtkTypes.FindRef(AtkType);
+    tokensAtkTypesCount.FindOrAdd(AtkType) = FMath::Clamp(currentTypeTokens + Tokens, 0, maxTypeTokens);
 }
 
-void UCombatDirector::ReleaseAttackRange(int32 Threat, int32 Tokens)
+void UCombatDirector::ReserveAttack(int32 Threat, int32 Tokens, EAtkType AtkType)
 {
-    threatCapacityCount = FMath::Clamp(threatCapacityCount + Threat, 0, threatCapacity);
-    tokensAtkRangeCount = FMath::Clamp(tokensAtkRangeCount + Tokens, 0, tokensAtkRange);
-}
+    threatCapacityCount -= Threat;
+    tokensAtkCount      -= Tokens;
 
-void UCombatDirector::ReserveAttackMelee(int32 Threat, int32 Tokens)
-{
-    threatCapacityCount -= Threat;
-    tokensAtkMeleeCount -= Tokens;
+    const int32 currentTypeTokens = tokensAtkTypesCount.FindRef(AtkType);
+    tokensAtkTypesCount.FindOrAdd(AtkType) = FMath::Max(currentTypeTokens - Tokens, 0);
+
     if (UWorld* world = GetWorld())
     {
-        int32 cooldown = FMath::RandRange(atkRequestCooldownMin, atkRequestCooldownMax);
-        if (cooldown > 0)
-        {
-            bOnCooldownAtk = true;
-            world->GetTimerManager().SetTimer(TH_AtkRequest, this, &UCombatDirector::EndCooldownAtkRequest, cooldown, false);
-        }
-    }
-}
-void UCombatDirector::ReserveAttackRange(int32 Threat, int32 Tokens)
-{
-    threatCapacityCount -= Threat;
-    tokensAtkRangeCount -= Tokens;
-    if (UWorld* world = GetWorld())
-    {
-        int32 cooldown = FMath::RandRange(atkRequestCooldownMin, atkRequestCooldownMax);
+        const int32 cooldown = FMath::RandRange(atkRequestCooldownMin, atkRequestCooldownMax);
         if (cooldown > 0)
         {
             bOnCooldownAtk = true;

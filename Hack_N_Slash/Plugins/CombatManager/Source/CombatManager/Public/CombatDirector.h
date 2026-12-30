@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "EAtkType.h"
 #include "CombatDirector.generated.h"
 
 class UCombatDifficultyData;
@@ -34,17 +35,17 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Current threat capacity"))
 	int32 threatCapacityCount = 0;
 
-    UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Limits amount of enemies that can melee attack. Assign each enemy a token number"))
-    int32 tokensAtkMelee = 0;
+    UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ClampMin = 0, ToolTip = "Limits amount of enemies that can attack. Assign each enemy a token number"))
+    int32 tokensAtk = 0;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Amount of melee tokens currently available"))
-	int32 tokensAtkMeleeCount = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Current token count"))
+	int32 tokensAtkCount = 0;
 
-    UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Limits amount of enemies that can range attack. Assign each enemy a token number"))
-    int32 tokensAtkRange = 0;
+    UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Limits amount of enemies that can attack for specific types"))
+	TMap<EAtkType, int32> tokensAtkTypes;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Amount of melee tokens currently available"))
-	int32 tokensAtkRangeCount = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Current token count for each atk type"))
+	TMap<EAtkType, int32> tokensAtkTypesCount;
 
 	UFUNCTION() void EndCooldownAtkRequest() { bOnCooldownAtk = false; };
 
@@ -57,21 +58,12 @@ public:
 
 
 	UFUNCTION(BlueprintPure, Category = "Combat Director")
-    bool CanAttackMelee(int32 Threat, int32 Tokens) const; // Called by enemies when they want to melee attack
-
-	UFUNCTION(BlueprintPure, Category = "Combat Director")
-    bool CanAttackRange(int32 Threat, int32 Tokens) const; // Called by enemies when they want to melee attack
+    bool CanAttack(int32 Threat, int32 Tokens, EAtkType AtkType) const; // Called by enemies when they want to attack
 
 
 	UFUNCTION(BlueprintCallable, Category = "Combat Director", meta = (ToolTip = "Call this when a melee attack finishes or is interrupted"))
-	void ReleaseAttackMelee(int32 Threat, int32 Tokens); // Called when an enemy finishes or interrupts its attack
-
-	UFUNCTION(BlueprintCallable, Category = "Combat Director", meta = (ToolTip = "Call this when a range attack finishes or is interrupted"))
-	void ReleaseAttackRange(int32 Threat, int32 Tokens); // Called when an enemy finishes or interrupts its attack
+	void ReleaseAttack(int32 Threat, int32 Tokens, EAtkType AtkType); // Called when an enemy finishes or interrupts its attack
 
 	UFUNCTION(BlueprintCallable, Category = "Combat Director", meta = (ToolTip = "Call this if 'CanAttackMelee' returns true"))
-	void ReserveAttackMelee(int32 Threat, int32 Tokens); // Called when an enemy finishes or interrupts its attack
-
-	UFUNCTION(BlueprintCallable, Category = "Combat Director", meta = (ToolTip = "Call this if 'CanAttackRange' returns true"))
-	void ReserveAttackRange(int32 Threat, int32 Tokens); // Called when an enemy finishes or interrupts its attack
+	void ReserveAttack(int32 Threat, int32 Tokens, EAtkType AtkType); // Called when an enemy finishes or interrupts its attack
 };
