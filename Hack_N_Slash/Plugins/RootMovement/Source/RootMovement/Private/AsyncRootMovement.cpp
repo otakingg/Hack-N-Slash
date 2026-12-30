@@ -1,18 +1,9 @@
 #include "AsyncRootMovement.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/Engine.h"
 
 /* ---------------- CONSTANT FORCE ---------------- */
-
-UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_ConstantForce(
-    const UObject* WorldContext,
-    UCharacterMovementComponent* InCharacterMovement,
-    FVector Force,
-    float Duration,
-    bool bAdditive,
-    UCurveFloat* StrengthOverTime,
-    ERootMotionFinishVelocityMode VelocityOnFinishMode,
-    FVector VelocityOnFinish,
-    float ClampVelocityOnFinish)
+UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_ConstantForce(const UObject* WorldContext, UCharacterMovementComponent* InCharacterMovement, FVector Force, float Duration, bool bAdditive, UCurveFloat* StrengthOverTime, ERootMotionFinishVelocityMode VelocityOnFinishMode, FVector VelocityOnFinish, float ClampVelocityOnFinish)
 {
     UWorld* world = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
     if (!world) return nullptr;
@@ -44,18 +35,8 @@ UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_ConstantForce(
     return Node;
 }
 
-
 /* ---------------- JUMP FORCE ---------------- */
-UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_JumpForce(
-    const UObject* WorldContext,
-    UCharacterMovementComponent* InCharacterMovement,
-    FVector Direction,
-    float Distance,
-    float Height,
-    float Duration,
-    ERootMotionFinishVelocityMode VelocityOnFinishMode,
-    FVector VelocityOnFinish,
-    float ClampVelocityOnFinish)
+UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_JumpForce(const UObject* WorldContext, UCharacterMovementComponent* InCharacterMovement, FVector Direction, float Distance, float Height, float Duration, ERootMotionFinishVelocityMode VelocityOnFinishMode, FVector VelocityOnFinish, float ClampVelocityOnFinish)
 {
     UWorld* world = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
     if (!world) return nullptr;
@@ -85,17 +66,7 @@ UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_JumpForce(
 }
 
 /* ---------------- MOVE TO ---------------- */
-
-UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_MoveTo(
-    const UObject* WorldContext,
-    UCharacterMovementComponent* InCharacterMovement,
-    FVector StartLocation,
-    FVector TargetLocation,
-    float Duration,
-    bool bRestrictSpeedToExpected,
-    ERootMotionFinishVelocityMode VelocityOnFinishMode,
-    FVector VelocityOnFinish,
-    float ClampVelocityOnFinish)
+UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_MoveTo(const UObject* WorldContext, UCharacterMovementComponent* InCharacterMovement, FVector StartLocation, FVector TargetLocation, float Duration, bool bRestrictSpeedToExpected, ERootMotionFinishVelocityMode VelocityOnFinishMode, FVector VelocityOnFinish, float ClampVelocityOnFinish)
 {
     UWorld* world = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
     if (!world) return nullptr;
@@ -124,16 +95,7 @@ UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_MoveTo(
     return Node;
 }
 
-UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_MoveToDynamic(
-    const UObject* WorldContext,
-    UCharacterMovementComponent* InCharacterMovement,
-    FVector StartLocation,
-    FVector InitialTargetLocation,
-    float Duration,
-    bool bRestrictSpeedToExpected,
-    ERootMotionFinishVelocityMode VelocityOnFinishMode,
-    FVector VelocityOnFinish,
-    float ClampVelocityOnFinish)
+UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_MoveToDynamic(const UObject* WorldContext, UCharacterMovementComponent* InCharacterMovement, FVector StartLocation, FVector InitialTargetLocation, float Duration, bool bRestrictSpeedToExpected, ERootMotionFinishVelocityMode VelocityOnFinishMode, FVector VelocityOnFinish, float ClampVelocityOnFinish)
 {
     UWorld* world = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
     if (!world) return nullptr;
@@ -162,15 +124,8 @@ UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_MoveToDynamic(
     return Node;
 }
 
-UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_RadialForce(
-    const UObject* WorldContext,
-    UCharacterMovementComponent* InCharacterMovement,
-    FVector Origin,
-    float Radius,
-    float Strength,
-    float Duration,
-    bool bIsPush,
-    UCurveFloat* StrengthOverTime)
+/* ---------------- RADIAL ---------------- */
+UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_RadialForce(const UObject* WorldContext, UCharacterMovementComponent* InCharacterMovement, FVector Origin, float Radius, float Strength, float Duration, bool bIsPush, UCurveFloat* StrengthOverTime)
 {
     UWorld* world = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
     if (!world) return nullptr;
@@ -199,7 +154,6 @@ UAsyncRootMovement* UAsyncRootMovement::AsyncRootMovement_RadialForce(
 }
 
 /* ---------------- ACTIVATE ---------------- */
-
 void UAsyncRootMovement::Activate()
 {
     ApplyRootMotion();
@@ -207,7 +161,6 @@ void UAsyncRootMovement::Activate()
 }
 
 /* ---------------- CANCEL ---------------- */
-
 void UAsyncRootMovement::Cancel()
 {
     if (bWasCancelled) return;
@@ -236,6 +189,8 @@ void UAsyncRootMovement::Cancel()
 }
 
 /* ---------------- HELPERS ---------------- */
+bool UAsyncRootMovement::IsActive() const { return !bWasCancelled && charMoveComp.IsValid() && charMoveComp->GetRootMotionSourceByID(rootMotionSourceID).IsValid(); }
+
 void UAsyncRootMovement::ApplyRootMotion()
 {
     UWorld* World = GetWorld();

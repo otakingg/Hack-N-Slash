@@ -26,6 +26,6 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat Director", meta = (ClampMin = 0, ToolTip = "Limits amount of enemies that can attack. Assign each enemy a token number"))
     int32 tokensAtk = 0;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Limits amount of enemies that can attack for specific types"))
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Limits amount of enemies that can attack for specific types. Negative #s means infinite tokens"))
 	TMap<EAtkType, int32> tokensAtkTypes;
 };

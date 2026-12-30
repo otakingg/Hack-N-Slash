@@ -41,7 +41,7 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Current token count"))
 	int32 tokensAtkCount = 0;
 
-    UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Limits amount of enemies that can attack for specific types"))
+    UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Limits amount of enemies that can attack for specific types. Negative #s means infinite tokens"))
 	TMap<EAtkType, int32> tokensAtkTypes;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Combat Director", meta = (ToolTip = "Current token count for each atk type"))

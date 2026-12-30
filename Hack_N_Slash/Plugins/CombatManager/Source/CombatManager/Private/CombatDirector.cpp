@@ -21,16 +21,20 @@ void UCombatDirector::LoadSettings(UCombatDifficultyData* Settings)
     tokensAtkTypesCount = tokensAtkTypes;
 }
 
-bool UCombatDirector::CanAttack(int32 Threat, int32 Tokens, EAtkType AtkType) const { return !bOnCooldownAtk && Threat > 0 && Threat <= threatCapacityCount && Tokens > 0 && Tokens <= tokensAtkCount && Tokens <= tokensAtkTypesCount.FindRef(AtkType); }
+bool UCombatDirector::CanAttack(int32 Threat, int32 Tokens, EAtkType AtkType) const
+{
+    const int32 atkTypeTokens = tokensAtkTypesCount.FindRef(AtkType);
+    return !bOnCooldownAtk && Threat > 0 && Threat <= threatCapacityCount && Tokens > 0 && Tokens <= tokensAtkCount && (atkTypeTokens < 0 || Tokens <= atkTypeTokens);
+}
 
 void UCombatDirector::ReleaseAttack(int32 Threat, int32 Tokens, EAtkType AtkType)
 {
     threatCapacityCount = FMath::Clamp(threatCapacityCount + Threat, 0, threatCapacity);
     tokensAtkCount      = FMath::Clamp(tokensAtkCount + Tokens, 0, tokensAtk);
 
-    const int32 currentTypeTokens = tokensAtkTypesCount.FindRef(AtkType);
-    const int32 maxTypeTokens = tokensAtkTypes.FindRef(AtkType);
-    tokensAtkTypesCount.FindOrAdd(AtkType) = FMath::Clamp(currentTypeTokens + Tokens, 0, maxTypeTokens);
+    const int32 atkTypeTokensCount = tokensAtkTypesCount.FindRef(AtkType);
+    const int32 atkTypeTokens = tokensAtkTypes.FindRef(AtkType);
+    if (atkTypeTokens >= 0 && atkTypeTokensCount >= 0) tokensAtkTypesCount.FindOrAdd(AtkType) = FMath::Clamp(atkTypeTokensCount + Tokens, 0, atkTypeTokens);
 }
 
 void UCombatDirector::ReserveAttack(int32 Threat, int32 Tokens, EAtkType AtkType)
@@ -38,8 +42,8 @@ void UCombatDirector::ReserveAttack(int32 Threat, int32 Tokens, EAtkType AtkType
     threatCapacityCount -= Threat;
     tokensAtkCount      -= Tokens;
 
-    const int32 currentTypeTokens = tokensAtkTypesCount.FindRef(AtkType);
-    tokensAtkTypesCount.FindOrAdd(AtkType) = FMath::Max(currentTypeTokens - Tokens, 0);
+    const int32 atkTypeTokensCount = tokensAtkTypesCount.FindRef(AtkType);
+    if (atkTypeTokensCount >= 0) tokensAtkTypesCount.FindOrAdd(AtkType) = atkTypeTokensCount - Tokens;
 
     if (UWorld* world = GetWorld())
     {

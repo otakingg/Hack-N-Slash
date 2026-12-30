@@ -2,9 +2,10 @@
 
 #include "CoreMinimal.h"
 #include "Engine/CancellableAsyncAction.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/RootMotionSource.h"
 #include "AsyncRootMovement.generated.h"
+
+class UCharacterMovementComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FMovementEvent, UAsyncRootMovement*, RootMovement);
 
@@ -126,6 +127,6 @@ public:
     virtual UWorld* GetWorld() const override { return world.IsValid() ? world.Get() : nullptr; }
 
     // Helpers
-    bool IsActive() const { return !bWasCancelled && charMoveComp.IsValid() && charMoveComp->GetRootMotionSourceByID(rootMotionSourceID).IsValid(); }
+    bool IsActive() const;
     void UpdateMoveToDynamicTargetLocation(FVector NewLoc);
 };
