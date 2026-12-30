@@ -12,7 +12,10 @@ class UCharacterMovementComponent;
 class UCombatResolutionComponent;
 class ULocomotionComponent;
 class UPlayerCamComponent;
-class UPlayerCombatComponent;
+class UPlayerAttackComponent;
+class UPlayerBlockComponent;
+class UPlayerChakraComponent;
+class UPlayerDodgeComponent;
 class UPlayerInputComponent;
 class UPlayerTargettingComponent;
 class UStateMachineComponent;
@@ -46,7 +49,16 @@ protected:
 	UPlayerCamComponent* playerCamComp;
 
 	UPROPERTY(Transient)
-	UPlayerCombatComponent* combatComp;
+	UPlayerAttackComponent* atkComp;
+
+	UPROPERTY(Transient)
+	UPlayerBlockComponent* blockComp;
+
+	UPROPERTY(Transient)
+	UPlayerChakraComponent* chakraComp;
+
+	UPROPERTY(Transient)
+	UPlayerDodgeComponent* dodgeComp;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	UPlayerInputComponent* inputComp;

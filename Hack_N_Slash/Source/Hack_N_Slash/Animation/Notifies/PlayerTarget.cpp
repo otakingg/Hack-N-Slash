@@ -3,7 +3,7 @@
 #include "Kismet/KismetMathLibrary.h"
 
 #include "../../Characters/Shared/LocomotionComponent.h"
-#include "../../Combat/Player/PlayerCombatComponent.h"
+#include "../../Combat/Player/PlayerAttackComponent.h"
 #include "../../Combat/Player/PlayerTargettingComponent.h"
 
 UPlayerTarget::UPlayerTarget()
@@ -25,11 +25,11 @@ void UPlayerTarget::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* 
 
     locoComp->ClearWarpData(); // Always reset warp data, when trying to get another target
 
-    UPlayerCombatComponent* playerCombatComp = ownerChar->FindComponentByClass<UPlayerCombatComponent>();
-    if (!playerCombatComp) return;
+    UPlayerAttackComponent* playerAtkComp = ownerChar->FindComponentByClass<UPlayerAttackComponent>();
+    if (!playerAtkComp) return;
 
-    UPlayerTargettingComponent* playerTargettingComp = ownerChar->FindComponentByClass<UPlayerTargettingComponent>();
-    if (!playerTargettingComp) return;
+    UPlayerTargettingComponent* playerTargetingComp = ownerChar->FindComponentByClass<UPlayerTargettingComponent>();
+    if (!playerTargetingComp) return;
 
     float targetingRadius = 0.0f;
     switch (targetingStyle)
@@ -44,7 +44,7 @@ void UPlayerTarget::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* 
 
         case ETargetingStyle::AlignMoveOrCam:
         case ETargetingStyle::AlignMoveOrDist:
-            targetingRadius = playerCombatComp->move.IsNearlyZero() ? softRadius : freeFlowRadius;
+            targetingRadius = playerAtkComp->move.IsNearlyZero() ? softRadius : freeFlowRadius;
             break;
 
         case ETargetingStyle::Dist:
@@ -52,21 +52,21 @@ void UPlayerTarget::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* 
             break;
         
         default:
-            if (bSnapToInputDirectionIfNoTarget) SnapToMoveInputDirection(ownerChar, playerCombatComp->move);
+            if (bSnapToInputDirectionIfNoTarget) SnapToMoveInputDirection(ownerChar, playerAtkComp->move);
             return;
     }
 
-    playerTargettingComp->SoftTarget(targetingStyle, playerCombatComp->move, targetingRadius, softHeightCeiling);
+    playerTargetingComp->SoftTarget(targetingStyle, playerAtkComp->move, targetingRadius, softHeightCeiling);
 
-    AActor* target = playerTargettingComp->GetCurrentTarget();
+    AActor* target = playerTargetingComp->GetCurrentTarget();
     if (!target)
     {
-        if (bSnapToInputDirectionIfNoTarget) SnapToMoveInputDirection(ownerChar, playerCombatComp->move);
+        if (bSnapToInputDirectionIfNoTarget) SnapToMoveInputDirection(ownerChar, playerAtkComp->move);
         return;
     }
 
     FVector targetLoc = target->GetActorLocation();
-    if (playerTargettingComp->GetLockedOn() && bLimitWarpDistLockOn && FVector::Dist(ownerChar->GetActorLocation(), targetLoc) > softRadius) return;
+    if (playerTargetingComp->GetLockedOn() && bLimitWarpDistLockOn && FVector::Dist(ownerChar->GetActorLocation(), targetLoc) > softRadius) return;
 
     FVector predLoc = targetLoc;
     if (predictionTime > 0)

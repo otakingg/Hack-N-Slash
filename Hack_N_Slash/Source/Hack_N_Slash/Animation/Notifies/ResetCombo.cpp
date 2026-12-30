@@ -1,5 +1,5 @@
 #include "ResetCombo.h"
-#include "../../Combat/Player/PlayerCombatComponent.h"
+#include "../../Combat/Player/PlayerAttackComponent.h"
 
 UResetCombo::UResetCombo()
 {
@@ -15,6 +15,6 @@ void UResetCombo::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* An
     AActor* owner = MeshComp->GetOwner();
     if (!owner) return;
 
-    UPlayerCombatComponent* playerCombatComp = owner->FindComponentByClass<UPlayerCombatComponent>();
-	if (playerCombatComp) playerCombatComp->ResetCombo();
+    UPlayerAttackComponent* playerAtkComp = owner->FindComponentByClass<UPlayerAttackComponent>();
+	if (playerAtkComp) playerAtkComp->ResetCombo();
 }

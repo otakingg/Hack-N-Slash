@@ -1,5 +1,5 @@
 #include "AtkDelayWindow.h"
-#include "../../Combat/Player/PlayerCombatComponent.h"
+#include "../../Combat/Player/PlayerAttackComponent.h"
 
 UAtkDelayWindow::UAtkDelayWindow()
 {
@@ -15,8 +15,8 @@ void UAtkDelayWindow::NotifyBegin(USkeletalMeshComponent *MeshComp, UAnimSequenc
     AActor* owner = MeshComp->GetOwner();
     if (!owner) return;
 
-    UPlayerCombatComponent* playerCombatComp = owner->FindComponentByClass<UPlayerCombatComponent>();
-	if (playerCombatComp) playerCombatComp->SetAtkDelayWindow(true);
+    UPlayerAttackComponent* playerAtkComp = owner->FindComponentByClass<UPlayerAttackComponent>();
+	if (playerAtkComp) playerAtkComp->SetAtkDelayWindow(true);
 }
 
 void UAtkDelayWindow::NotifyEnd(USkeletalMeshComponent *MeshComp, UAnimSequenceBase *Animation, const FAnimNotifyEventReference &EventReference)
@@ -26,6 +26,6 @@ void UAtkDelayWindow::NotifyEnd(USkeletalMeshComponent *MeshComp, UAnimSequenceB
     AActor* owner = MeshComp->GetOwner();
     if (!owner) return;
 
-    UPlayerCombatComponent* playerCombatComp = owner->FindComponentByClass<UPlayerCombatComponent>();
-	if (playerCombatComp) playerCombatComp->SetAtkDelayWindow(false);
+    UPlayerAttackComponent* playerAtkComp = owner->FindComponentByClass<UPlayerAttackComponent>();
+	if (playerAtkComp) playerAtkComp->SetAtkDelayWindow(false);
 }

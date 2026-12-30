@@ -8,7 +8,10 @@
 #include "../Structs/FAtkHitData.h"
 #include "../Shared/LocomotionComponent.h"
 #include "PlayerCamComponent.h"
-#include "../Combat/Player/PlayerCombatComponent.h"
+#include "../Combat/Player/PlayerAttackComponent.h"
+#include "../Combat/Player/PlayerBlockComponent.h"
+#include "../Combat/Player/PlayerChakraComponent.h"
+#include "../Combat/Player/PlayerDodgeComponent.h"
 #include "PlayerInputComponent.h"
 #include "../../Combat/Player/PlayerTargettingComponent.h"
 #include "../../Characters/Shared/StateMachineComponent.h"
@@ -28,7 +31,10 @@ void APlayer_Base::BeginPlay()
 {
 	Super::BeginPlay();
 
-	combatComp = GetComponentByClass<UPlayerCombatComponent>();
+	atkComp = GetComponentByClass<UPlayerAttackComponent>();
+	blockComp = GetComponentByClass<UPlayerBlockComponent>();
+	chakraComp = GetComponentByClass<UPlayerChakraComponent>();
+	dodgeComp = GetComponentByClass<UPlayerDodgeComponent>();
 	combatResComp = GetComponentByClass<UCombatResolutionComponent>();
 	playerCamComp = GetComponentByClass<UPlayerCamComponent>();
 	playerTargetingComp = GetComponentByClass<UPlayerTargettingComponent>();
@@ -71,9 +77,9 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 
 	if (!inputComp) return;
 
-	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)
+	if (Action.MatchesTag(Tags::PlayerAction::Attack) && atkComp)
 	{
-		FPlayerAtkData* atkData = combatComp->GetAtkDataByContext(Action, Move); // Try to get potential attack data
+		FPlayerAtkData* atkData = atkComp->GetAtkDataByContext(Action, Move); // Try to get potential attack data
 		if (!atkData || !atkData->montage) return; // Leave if there's none
 
 		bool bStateBlocked = false;
@@ -88,14 +94,14 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 		{
 			if (Action != Tags::PlayerAction::AttackHeavyHold && Action != Tags::PlayerAction::AttackLightHold && Action != Tags::PlayerAction::AttackNinjutsuHold) inputComp->SetActionBuffer(Action, Move);
 		}
-		else if (combatComp->Attack(atkData, Move)) // Try to attack
+		else if (atkComp->Attack(atkData, Move)) // Try to attack
 		{
 			inputComp->ClearActionBuffer();
 			inputComp->ResetInputTimingsAtk();
 		}
 		else if (stateMachineComp) stateMachineComp->ClearActionState(); // If attack wasn't successful, clear the action state
 	}
-	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockStart) && combatComp)
+	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockStart) && blockComp)
 	{
 		if (stateMachineComp) // If state machine exists, try to enter block state
 		{
@@ -103,10 +109,10 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 			if (!stateMachineComp->ChangeActionState(blockState, false)) return;
 		}
 
-		if (combatComp->BlockStart()) inputComp->ClearActionBuffer();
+		if (blockComp->BlockStart()) inputComp->ClearActionBuffer();
 		else if (stateMachineComp) stateMachineComp->ClearActionState();
 	}
-	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockHold) && combatComp)
+	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockHold) && blockComp)
 	{
 		if (stateMachineComp) // If state machine exists, try to enter block state
 		{
@@ -114,15 +120,15 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 			if (!stateMachineComp->ChangeActionState(blockState, false)) return;
 		}
 
-		if (combatComp->BlockHold()) inputComp->ClearActionBuffer();
+		if (blockComp->BlockHold()) inputComp->ClearActionBuffer();
 		else if (stateMachineComp) stateMachineComp->ClearActionState();
 	}
-	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockRelease) && combatComp)
+	else if (Action.MatchesTagExact(Tags::PlayerAction::BlockRelease) && blockComp)
 	{
-		combatComp->BlockStop();
+		blockComp->BlockStop();
 		if (stateMachineComp) stateMachineComp->ClearActionState(); 
 	}
-	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && combatComp)
+	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && dodgeComp)
 	{
 		bool bStateBlocked = false;
 
@@ -133,7 +139,7 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 		}
 
 		if (bStateBlocked)                inputComp->SetActionBuffer(Action, Move);
-		else if (combatComp->Dodge(Move)) inputComp->ClearActionBuffer();
+		else if (dodgeComp->Dodge(Move))  inputComp->ClearActionBuffer();
 		else if (stateMachineComp)        stateMachineComp->ClearActionState();
 	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpStart) && locoComp)
@@ -159,7 +165,7 @@ void APlayer_Base::TryAction(const FGameplayTag Action, const FVector2D Look, co
 		if (inputComp) inputComp->AddToMoveInputHistory(Move);
 		if (locoComp) locoComp->Move(Move);
 	}
-	else if (Action.MatchesTagExact(Tags::PlayerAction::MoveRelease) && combatComp)              combatComp->SprintStop();
+	else if (Action.MatchesTagExact(Tags::PlayerAction::MoveRelease) && dodgeComp)              dodgeComp->SprintStop();
 }
 
 void APlayer_Base::TryBufferedAction(const FGameplayTag Action, const FVector2D Move)
@@ -169,9 +175,9 @@ void APlayer_Base::TryBufferedAction(const FGameplayTag Action, const FVector2D 
 	if (!inputComp) return;
 	bool bSuccess = false;
 
-	if (Action.MatchesTag(Tags::PlayerAction::Attack) && combatComp)
+	if (Action.MatchesTag(Tags::PlayerAction::Attack) && atkComp)
 	{
-		FPlayerAtkData* atkData = combatComp->GetAtkDataByContext(Action, Move);
+		FPlayerAtkData* atkData = atkComp->GetAtkDataByContext(Action, Move);
 		if (!atkData || !atkData->montage) return;
 
 		if (stateMachineComp)
@@ -180,14 +186,14 @@ void APlayer_Base::TryBufferedAction(const FGameplayTag Action, const FVector2D 
 			if (!stateMachineComp->ChangeActionState(attackState, false)) return;
 		}
 
-		if (combatComp->Attack(atkData, Move))
+		if (atkComp->Attack(atkData, Move))
 		{
 			bSuccess = true;
 			inputComp->ResetInputTimingsAtk();
 		}
 		else if (stateMachineComp) stateMachineComp->ClearActionState();
 	}
-	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && combatComp)
+	else if (Action.MatchesTagExact(Tags::PlayerAction::Dodge) && dodgeComp)
 	{
 		if (stateMachineComp)
 		{
@@ -195,7 +201,7 @@ void APlayer_Base::TryBufferedAction(const FGameplayTag Action, const FVector2D 
 			if (!stateMachineComp->ChangeActionState(dodgeState, false)) return;
 		}
 
-		bSuccess = combatComp->Dodge(Move);
+		bSuccess = dodgeComp->Dodge(Move);
 		if (!bSuccess && stateMachineComp) stateMachineComp->ClearActionState();
 	}
 	else if (Action.MatchesTagExact(Tags::PlayerAction::JumpStart) && locoComp)
@@ -302,7 +308,7 @@ bool APlayer_Base::GetLockedOn() const { return playerTargetingComp ? playerTarg
 /************************************ Damageable Interface Functions ********************************/
 bool APlayer_Base::IsAlive() const { return statsComp ? statsComp->IsAlive() : false; }
 
-void APlayer_Base::NotifyHitResult(const FAtkHitData& HitData) { if (combatComp) combatComp->NotifyHitResult(HitData); }
+void APlayer_Base::NotifyHitResult(const FAtkHitData& HitData) { if (atkComp) atkComp->NotifyHitResult(HitData); }
 
 void APlayer_Base::ReceiveHit(FAtkHitData& HitData)
 {
@@ -319,8 +325,8 @@ void APlayer_Base::ReceiveHit(FAtkHitData& HitData)
 		UE_LOG(LogTemp, Warning, TEXT("ReceiveHit CALLED on %s by %s"), *GetName(), *GetNameSafe(HitData.attacker));
 	}
 
-	// --- Player Combat Hit Logic ---
-	if (combatComp) combatComp->ReceieveHit(HitData);
+	// --- Player Block Logic ---
+	if (blockComp) blockComp->ReceieveHit(HitData);
 
 	// --- Apply Damage ---
 	if (statsComp) HitData.dmgDealt = statsComp->ApplyDamage(HitData.dmg, HitData.penetration);
