@@ -122,11 +122,11 @@ protected:
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
-    bool EnsureReferences();
-    void InitializeSequences();
+    bool EnsureReferences();    // Initializes pointer variables
+    void InitializeSequences(); // Instantiates sequence objects
     bool CountsAsHit(const FAtkHitData& HitData) const;
 
-    void DecisionTick(); // Runs every "decisionInterval" seconds
+    void DecisionTick(); // Decides which proactive sequence to execute. Runs every "decisionInterval" seconds
     void CalculateTargetDistance();
     void EvaluateSequencesProactive();
     UEnemSeqProactive* GetBestSequenceOffCoolDownProactive() const;

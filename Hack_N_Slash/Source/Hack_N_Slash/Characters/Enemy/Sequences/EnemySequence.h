@@ -119,18 +119,6 @@ public:
 
     /** Event Handlers */
 	UFUNCTION(BlueprintNativeEvent)
-    void HandleSensedSight(AActor* Seen);
-	virtual void HandleSensedSight_Implementation(AActor* Seen) {}
-
-	UFUNCTION(BlueprintNativeEvent)
-    void HandleLostSight(AActor* Lost);
-	virtual void HandleLostSight_Implementation(AActor* Lost) {}
-
-	UFUNCTION(BlueprintNativeEvent)
-    void HandleForgetSeenTarget(AActor* Forgot);
-	virtual void HandleForgetSeenTarget_Implementation(AActor* Forgot) {}
-
-	UFUNCTION(BlueprintNativeEvent)
     void HandleEQSFinished(const FEnvQueryResult& Result);
 	virtual void HandleEQSFinished_Implementation(const FEnvQueryResult& Result) {}
 

@@ -14,24 +14,26 @@ void UEnemyBrainComponent::BeginPlay()
 {
     Super::BeginPlay();
 
-    SetComponentTickEnabled(false);
+    SetComponentTickEnabled(false); // Only tick when needed
 
-    if (!EnsureReferences()) return;
+    if (!EnsureReferences()) return; // initialize references
 
-    InitializeSequences();
+    InitializeSequences(); // Initialize sequences
 
-    blackboard.HomeLocation = owner->GetActorLocation();
+    blackboard.HomeLocation = owner->GetActorLocation(); // Set home locaiton
 
     if (controller)
     {
-        forgetSeenActorGracePeriod = controller->GetMaxAgeSight();
+        forgetSeenActorGracePeriod = controller->GetMaxAgeSight(); // Get "Forgot Actor" grace period
 
+        // Listen to controller events
         controller->OnSensedSight.AddUObject(this, &UEnemyBrainComponent::HandleSensedSight);
         controller->OnLostSight.AddUObject(this, &UEnemyBrainComponent::HandleLostSight);
         controller->OnEQSQueryFinishedDel.AddUObject(this, &UEnemyBrainComponent::HandleEQSQueryFinished);
         controller->OnMoveCompletedDel.AddUObject(this, &UEnemyBrainComponent::HandleMoveCompleted);
     }
 
+    // Start thinking
     DecisionTick();
     if (UWorld* world = GetWorld()) world->GetTimerManager().SetTimer(TH_Decision, this, &UEnemyBrainComponent::DecisionTick, decisionInterval, true);
 
@@ -50,13 +52,15 @@ void UEnemyBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 
 void UEnemyBrainComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-    DeactivateSequence();
+    DeactivateSequence(); // Deactivate the current sequence
 
+    // Clear sequences
     proactiveSequenceInstances.Empty();
     reactiveSequenceInstances.Empty();
 
     if (controller)
     {
+        // Stop listening to controller events
         controller->OnSensedSight.RemoveAll(this);
         controller->OnLostSight.RemoveAll(this);
         controller->OnEQSQueryFinishedDel.RemoveAll(this);
@@ -65,7 +69,7 @@ void UEnemyBrainComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
     if (UWorld* world = GetWorld())
     {
-        world->GetTimerManager().ClearAllTimersForObject(this);
+        world->GetTimerManager().ClearAllTimersForObject(this); // Clear all timers for this component
 
         // Unregister the enemy with the combat director
         UCombatDirector* combatDirector = world->GetSubsystem<UCombatDirector>();
@@ -212,7 +216,7 @@ void UEnemyBrainComponent::EvaluateSequencesProactive()
 {
     if (bEvaluatingProactive) return; // Already evaluating, so leave
 
-    bEvaluatingProactive = true;
+    bEvaluatingProactive = true; // Now evaluating proactive sequences
 
     if (bDebug && GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Blue, TEXT("[EnemyBrainComp] Evaluating"));
 
@@ -220,20 +224,21 @@ void UEnemyBrainComponent::EvaluateSequencesProactive()
     chosenSequence = GetBestSequenceOffCoolDownProactive(); // If there's a sequence that wants to be played off cooldown ignoring scores, choose it
     if (!chosenSequence) chosenSequence = GetBestSequenceProactive(); // Else pick the best scored sequence
 
-    if (!chosenSequence)
+    if (chosenSequence)
+    {
+        DeactivateSequence();                      // Deactivate the active sequence if there is one
+        bEvaluatingProactive = false;              // No longer evaluating proactive sequences
+        ActivateSequenceProactive(chosenSequence); // Activate the chosen sequence
+    }
+    else
     {
         if (bDebug)
         {
             if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Yellow, TEXT("[EnemyBrainComp] No valid proactive sequence found"));
             UE_LOG(LogTemp, Warning, TEXT("[EnemyBrainComp] No valid proactive sequence found"));
         }
-        bEvaluatingProactive = false;
-        return;
+        bEvaluatingProactive = false; // No longer evaluating proactive sequences
     }
-
-    DeactivateSequence(); // Deactivate the current active sequence if there is one
-    bEvaluatingProactive = false;
-    ActivateSequenceProactive(chosenSequence);
 }
 
 UEnemSeqProactive* UEnemyBrainComponent::GetBestSequenceOffCoolDownProactive() const
@@ -375,10 +380,10 @@ void UEnemyBrainComponent::ActivateSequenceProactive(UEnemSeqProactive* Sequence
 {
     if (!Sequence) return;
 
-    if (prevSequenceName != Sequence->GetSeqName()) prevSequenceName = Sequence->GetSeqName();
+    if (prevSequenceName != Sequence->GetSeqName()) prevSequenceName = Sequence->GetSeqName(); // Store previous sequence name
 
-    activeSequence = Sequence;
-    Sequence->Execute();
+    activeSequence = Sequence; // Set chosen sequence as active sequence
+    Sequence->Execute();       // Execute it
 }
 
 void UEnemyBrainComponent::ActivateSequenceReactive(UEnemSeqReactive* Sequence, const FAtkHitData& HitData)
@@ -398,9 +403,8 @@ void UEnemyBrainComponent::DeactivateSequence()
     if (bDebug && GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Blue, TEXT("[EnemyBrainComp] Interrupting Sequence"));
 
     UEnemySequence* oldSequence = activeSequence;
-    activeSequence = nullptr;
-
-    oldSequence->Abort();
+    activeSequence = nullptr; // Clear the active sequence
+    oldSequence->Abort();     // Abort the active sequence
 }
 
 void UEnemyBrainComponent::RemoveActiveSequence() { if (activeSequence) activeSequence = nullptr; }
@@ -416,10 +420,6 @@ void UEnemyBrainComponent::HandleSensedSight(AActor* Seen)
     UWorld* world = GetWorld();
     if (!world) return;
 
-    // Register the enemy with the combat director
-    UCombatDirector* combatDirector = world->GetSubsystem<UCombatDirector>();
-    combatDirector->RegisterEnemy(owner);
-
     if (bTryStartOnCooldownFlag) // Try to start the cooldown timers for every sequence that wants to start on cooldown
     {
         for (UEnemSeqProactive* sequence : proactiveSequenceInstances)
@@ -434,27 +434,33 @@ void UEnemyBrainComponent::HandleSensedSight(AActor* Seen)
         bTryStartOnCooldownFlag = false;
     }
 
-    world->GetTimerManager().ClearTimer(TH_ForgetTarget);
-    blackboard.TargetActor = Seen;
-    if (activeSequence) activeSequence->HandleSensedSight(Seen);
+    if (!blackboard.TargetActor)
+    {
+        blackboard.TargetActor = Seen; // Set new target if we don't have one
+
+        // Register the enemy with the combat director
+        // Doing it here because we just got a target, meaning we're engaging in combat
+        UCombatDirector* combatDirector = world->GetSubsystem<UCombatDirector>();
+        combatDirector->RegisterEnemy(owner);
+    }
+
+    if (blackboard.TargetActor == Seen) world->GetTimerManager().ClearTimer(TH_ForgetTarget); // Clear the forget timer if we saw our target
 }
 
 void UEnemyBrainComponent::HandleLostSight(AActor* Lost)
 {
     if (!bActive || !EnsureReferences() || blackboard.bForgotTarget || !Lost || blackboard.TargetActor != Lost) return;
 
-    blackboard.LastKnownLocation = Lost->GetActorLocation();
+    blackboard.LastKnownLocation = Lost->GetActorLocation(); // Set last known location
     if (UWorld* world = GetWorld()) world->GetTimerManager().SetTimer(TH_ForgetTarget, this, &UEnemyBrainComponent::HandleForgetSeenTarget, forgetSeenActorGracePeriod, false);
-
-    if (activeSequence) activeSequence->HandleLostSight(Lost);
 }
 
 void UEnemyBrainComponent::HandleForgetSeenTarget()
 {
     if (!bActive || !EnsureReferences() || !bCanForget || !blackboard.TargetActor) return;
 
-    blackboard.bForgotTarget = true;
-    bTryStartOnCooldownFlag = true;
+    blackboard.bForgotTarget = true; // Forgot target
+    bTryStartOnCooldownFlag = true;  // Reset start on cooldown flasg when forgetting target
 
     if (UWorld* world = GetWorld())
     {
@@ -462,50 +468,50 @@ void UEnemyBrainComponent::HandleForgetSeenTarget()
         UCombatDirector* combatDirector = world->GetSubsystem<UCombatDirector>();
         combatDirector->UnregisterEnemy(owner);
     }
-
-    if (activeSequence) activeSequence->HandleForgetSeenTarget(blackboard.TargetActor);
 }
 
 void UEnemyBrainComponent::HandleEQSQueryFinished(const FEnvQueryResult& Result)
 {
     if (!bActive || !EnsureReferences()) return;
 
+    // Empty EQS arrays before filling with new information
     blackboard.EQS_Actors.Empty();
     blackboard.EQS_Locs.Empty();
 
+    // Fill EQS arrays with new results
     Result.GetAllAsActors(blackboard.EQS_Actors);
     Result.GetAllAsLocations(blackboard.EQS_Locs);
 
-    if (activeSequence) activeSequence->HandleEQSFinished(Result);
+    if (activeSequence) activeSequence->HandleEQSFinished(Result); // Notify the active sequence
 }
 
 void UEnemyBrainComponent::HandleMoveCompleted(FAIRequestID RequestID, EPathFollowingResult::Type Result)
 {
     if (!bActive || !EnsureReferences()) return;
-    if (activeSequence) activeSequence->HandleMoveCompleted(RequestID.GetID(), Result);
+    if (activeSequence) activeSequence->HandleMoveCompleted(RequestID.GetID(), Result); // notify the active sequence
 }
 
 void UEnemyBrainComponent::HandleAnimNotify(const FGameplayTag& NotifyTag)
 {
     if (!bActive || !EnsureReferences()) return;
-    if (activeSequence) activeSequence->HandleAnimNotify(NotifyTag);
+    if (activeSequence) activeSequence->HandleAnimNotify(NotifyTag); // Notify the active sequence
 }
 
 void UEnemyBrainComponent::HandleReceiveHitPre(FAtkHitData& HitData)
 {
     if (!bActive || bEvaluatingReactive || blackboard.bForgotTarget || !EnsureReferences() || (activeSequence && !activeSequence->IsInterruptibleReactive())) return;
 
-    bEvaluatingReactive = true;
+    bEvaluatingReactive = true; // Now evaluating reactive sequences
 
     if (HitData.resolvedReaction == EHitReaction::Counter) blackboard.RecentHits = 0; // Reset recent hits when countered
 
     if (UEnemSeqReactive* potentialSequence = GetBestSequenceReactive(HitData)) // Get the best reactive sequence for this hit if any
     {
-        DeactivateSequence(); // Deactivate the current active sequence if there is one
-        bEvaluatingReactive = false; // No longer evaluating at this point
+        DeactivateSequence();                                 // Deactivate the active sequence if there is one
+        bEvaluatingReactive = false;                          // No longer evaluating at this point
         ActivateSequenceReactive(potentialSequence, HitData); // Activate the reactive sequence
     }
-    else bEvaluatingReactive = false; // No longer evaluating at this point
+    else bEvaluatingReactive = false;                         // No longer evaluating at this point
 }
 
 void UEnemyBrainComponent::HandleReceiveHitPost(const FAtkHitData& HitData)
@@ -520,15 +526,15 @@ void UEnemyBrainComponent::HandleReceiveHitPost(const FAtkHitData& HitData)
 
     if (!bActive || blackboard.bForgotTarget || !EnsureReferences()) return;
 
-    blackboard.LastDamageSource = HitData.attacker;
+    blackboard.LastDamageSource = HitData.attacker;    // Update last damage source
     if (CountsAsHit(HitData)) ++blackboard.RecentHits; // Update recent hits count
     if (world)
     {
         lastHitTime = world->GetTimeSeconds(); // Mark last hit time to now
-        SetComponentTickEnabled(true); // Enable ticking so that the recent hits can be reset after a delay
+        SetComponentTickEnabled(true);         // Enable ticking so that the recent hits can be reset after a delay
     }
 
-    if (activeSequence) activeSequence->HandleReceiveHitPost(HitData);
+    if (activeSequence) activeSequence->HandleReceiveHitPost(HitData); // Notify the active sequence
 }
 
 bool UEnemyBrainComponent::CountsAsHit(const FAtkHitData& HitData) const
